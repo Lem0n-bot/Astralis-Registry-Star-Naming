@@ -142,6 +142,13 @@ export async function GET() {
         renderBudgetMs: Number(process.env.CERT_RENDER_BUDGET_MS || 34000),
         perCertificateTimeoutMs: Number(process.env.CERT_RENDER_TIMEOUT_MS || 22000),
       },
+      // The review request Resend holds and sends on its own after delivery.
+      // Nothing here runs it, so there is no scheduler to be down — but the
+      // numbers are worth seeing when a customer asks why they were emailed.
+      reviewEmail: {
+        enabled: String(process.env.REVIEW_EMAILS || 'on').toLowerCase() !== 'off',
+        delayMs: Number(process.env.REVIEW_EMAIL_DELAY_MS || 1800000),
+      },
       // Masked so you can confirm WHICH inbox receives the order copies for
       // printing, without publishing the address.
       ordersCopiedTo: mask(ENV.ORDER_NOTIFY_EMAIL),

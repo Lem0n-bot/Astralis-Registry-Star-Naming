@@ -8,7 +8,7 @@
  * and the browser's own "verified" flag is not trusted either.
  */
 import { getStripe } from '../../../lib/stripe';
-import { validateOrderInput, PACKAGES, CURRENCY } from '../../../lib/catalog';
+import { validateOrderInput, PACKAGES, CURRENCY, PROMO, lineTotal, orderDiscount } from '../../../lib/catalog';
 import { createOrder, attachSession } from '../../../lib/orders';
 import { putOrder as putSnapshot, pingKv } from '../../../lib/store.js';
 import { packOrder } from '../../../lib/order-codec';
@@ -125,17 +125,24 @@ export async function POST(req) {
     session = await stripe.checkout.sessions.create({
       mode: 'payment',
       customer_email: order.email,
+      // Amounts come from lineTotal(), which is the catalogue price minus the
+      // promo discount lib/catalog.js decided. The free star is still sent as
+      // its own zero-amount line so the buyer sees it on the Stripe page and on
+      // their receipt, rather than silently vanishing from the order.
       line_items: order.items.map((it) => {
         const p = PACKAGES[it.pkg];
         const cons = it.star.cons || it.cons;
+        const amount = lineTotal(it);
         return {
           quantity: 1,
           price_data: {
             currency: CURRENCY,
-            unit_amount: p.priceCents,
+            unit_amount: amount,
             product_data: {
-              name: `${p.name} · ${it.name}`.slice(0, 250),
-              description: `Star ${it.star.id || 'to be assigned'}${cons ? ' · ' + cons : ''}`.slice(0, 250),
+              name: `${p.name} · ${it.name}${amount === 0 ? ' · FREE' : ''}`.slice(0, 250),
+              description: `${amount === 0 ? PROMO.label + ' · ' : ''}Star ${it.star.id || 'to be assigned'}${
+                cons ? ' · ' + cons : ''
+              }`.slice(0, 250),
             },
           },
         };
@@ -181,6 +188,7 @@ export async function POST(req) {
     sessionId: session.id,
     items: order.items.length,
     totalCents: order.totalCents,
+    discountCents: orderDiscount(order),
     snapshotted: !!snap.ok,
     snapshotStore: snap.store || 'none',
     recoverableFromMetadata: !!packed,

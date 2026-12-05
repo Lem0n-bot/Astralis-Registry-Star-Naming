@@ -37,6 +37,9 @@ function slim(order) {
     m: (order.items || []).map((it) => ({
       p: it.pkg,
       c: it.priceCents,
+      // Promo discount, omitted when zero so an undiscounted order packs to
+      // exactly the same bytes it always did.
+      ...(it.discountCents ? { x: it.discountCents } : {}),
       n: it.name,
       r: it.recip,
       o: it.occ,
@@ -64,6 +67,7 @@ function fatten(s) {
     items: (s.m || []).map((it) => ({
       pkg: it.p,
       priceCents: it.c,
+      discountCents: it.x || 0,
       name: it.n,
       recip: it.r,
       occ: it.o,

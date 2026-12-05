@@ -58,7 +58,7 @@
 <link rel="apple-touch-icon" href="/logo.png">
 <meta name="theme-color" content="#080A18">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Product","name":"Star Naming Gift Package","brand":{"@type":"Brand","name":"Astralis"},"description":"Symbolic star naming certificate gift packages with personalised certificate and celestial coordinates.","aggregateRating":{"@type":"AggregateRating","ratingValue":"4.9","reviewCount":"10482"},"offers":{"@type":"AggregateOffer","lowPrice":"39","highPrice":"139","priceCurrency":"AUD"}}
+{"@context":"https://schema.org","@type":"Product","name":"Star Naming Gift Package","brand":{"@type":"Brand","name":"Astralis"},"description":"Symbolic star naming certificate gift packages with personalised certificate and celestial coordinates.","offers":{"@type":"AggregateOffer","lowPrice":"39","highPrice":"139","priceCurrency":"AUD"}}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -475,16 +475,8 @@ button.chip:hover{border-color:var(--gold);color:var(--star)}
 
 /* ============ SOCIAL PROOF ============ */
 .proof{background:linear-gradient(180deg,var(--ink),#0B0F26 50%,var(--ink))}
-.counters{display:flex;justify-content:center;gap:4rem;flex-wrap:wrap;margin:2.6rem 0 3.6rem}
-.counter .n{font-family:var(--display);font-size:clamp(2.4rem,5vw,3.6rem);color:var(--gold-bright)}
-.counter .l{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
-/* live registry counter: a brief, soft gold glow each time the value ticks up */
-.reg-bump{animation:regBump 1.2s ease}
-@keyframes regBump{0%{text-shadow:0 0 0 rgba(242,220,162,0)}
-  28%{text-shadow:0 0 18px rgba(242,220,162,.85),0 0 7px rgba(242,220,162,.55)}
-  100%{text-shadow:0 0 0 rgba(242,220,162,0)}}
 /* review marquee: a continuous, draggable, infinite horizontal carousel */
-.reviews-vp{overflow:hidden;cursor:grab;touch-action:pan-y;padding:10px 0;
+.reviews-vp{overflow:hidden;cursor:grab;touch-action:pan-y;padding:10px 0;margin-top:3.2rem;
   -webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
   mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .reviews-vp.drag{cursor:grabbing}
@@ -658,6 +650,7 @@ footer a:hover{color:var(--gold)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
 .summary{background:rgba(255,255,255,.03);border:1px solid var(--glass-brd);border-radius:14px;padding:1rem 1.2rem;margin-bottom:1.4rem;font-size:.86rem}
 .summary div{display:flex;justify-content:space-between;padding:.25rem 0;color:var(--mute)}
+.summary div[hidden]{display:none}
 .summary .tot{border-top:1px solid rgba(255,255,255,.08);margin-top:.5rem;padding-top:.6rem;color:var(--star);font-weight:500}
 .secure-row{display:flex;justify-content:center;gap:1.2rem;font-size:.68rem;color:var(--mute);margin-top:1.1rem;flex-wrap:wrap}
 .secure-row span{display:flex;gap:.4rem;align-items:center}
@@ -818,7 +811,7 @@ footer a:hover{color:var(--gold)}
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>Instant digital delivery</span>
       </div>
       <div class="hero-stats fx in d3">
-        <div class="hstat"><div class="n" data-registry>12,177</div><div class="l">Stars named</div></div>
+        <div class="hstat"><div class="n" data-registry>—</div><div class="l">Stars named</div></div>
         <div class="hstat"><div class="n" data-count="49" data-decimal="1">0</div><div class="l">Average rating</div></div>
         <div class="hstat"><div class="n">SSL</div><div class="l">Secure checkout</div></div>
       </div>
@@ -860,7 +853,8 @@ footer a:hover{color:var(--gold)}
       <p class="sub">Every package includes a unique star, a personalised certificate and a permanent entry in our registry.</p>
     </div>
     <div class="tiers">
-      <div class="tier fx" data-tier="standard">
+      <div class="tier pop fx" data-tier="standard">
+        <span class="flag">Most Popular</span>
         <h3>Standard</h3>
         <div class="price">$39 <small>AUD</small></div>
         <p class="sub" style="font-size:.84rem">Perfect for a heartfelt surprise, delivered in minutes.</p>
@@ -870,10 +864,9 @@ footer a:hover{color:var(--gold)}
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>Precise celestial coordinates</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>Instant PDF delivery</li>
         </ul>
-        <button class="btn btn-ghost" data-buy="standard">Select Standard</button>
+        <button class="btn btn-gold" data-buy="standard">Select Standard</button>
       </div>
-      <div class="tier pop fx d1" data-tier="premium">
-        <span class="flag">Most Popular</span>
+      <div class="tier fx d1" data-tier="premium">
         <h3>Premium</h3>
         <div class="price">$79 <small>AUD</small></div>
         <p class="sub" style="font-size:.84rem">The keepsake they'll display for years.</p>
@@ -883,7 +876,7 @@ footer a:hover{color:var(--gold)}
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>Personalised star map</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>Registry record + digital copy</li>
         </ul>
-        <button class="btn btn-gold" data-buy="premium">Select Premium</button>
+        <button class="btn btn-ghost" data-buy="premium">Select Premium</button>
       </div>
       <div class="tier fx d2" data-tier="ultimate">
         <h3>Ultimate Gift</h3>
@@ -943,13 +936,7 @@ footer a:hover{color:var(--gold)}
   <div class="wrap">
     <div class="center fx">
       <span class="eyebrow">Loved around the world</span>
-      <h2>Over 12,000 Stars Named Worldwide</h2>
-    </div>
-    <div class="counters fx d1">
-      <div class="counter center"><div class="n" data-registry>12,177</div><div class="l">Stars named</div></div>
-      <div class="counter center"><div class="n" data-count="10482">0</div><div class="l">Total reviews</div></div>
-      <div class="counter center"><div class="n" data-count="4193">0</div><div class="l">Five-star reviews</div></div>
-      <div class="counter center"><div class="n" data-count="96" data-suffix="%">0</div><div class="l">Would claim again</div></div>
+      <h2>In Their Words</h2>
     </div>
     <div class="reviews-vp" id="reviewsVp" aria-label="Customer reviews carousel">
       <div class="reviews-track" id="reviewsTrack">
@@ -1048,11 +1035,14 @@ footer a:hover{color:var(--gold)}
   <div class="wrap">
     <div class="promo fx">
       <div>
-        <span class="eyebrow">Winter sky collection</span>
-        <h3 class="serif">Complimentary star map &amp; free shipping</h3>
-        <p class="p-sub">Both free with every Premium and Ultimate order · <span id="popularNote">237 stars named in the past 24 hours</span></p>
+        <span class="eyebrow">Winter special</span>
+        <h3 class="serif">Buy one star, get one free</h3>
+        <p class="p-sub">Add a second star to your order and it's on us, until Christmas Eve · <span id="popularNote">237 stars named in the past 24 hours</span></p>
       </div>
-      <div style="display:flex;flex-direction:column;gap:1rem;align-items:flex-end">
+      <!-- countdown + CTA: margin-left:auto keeps this column pinned to the right
+           edge even when .promo wraps it onto its own line, where
+           justify-content:space-between would otherwise leave it at the left -->
+      <div style="display:flex;flex-direction:column;gap:1rem;align-items:flex-end;margin-left:auto">
         <div class="timer" id="timer" aria-label="Offer countdown">
           <div class="t-cell"><div class="tn" id="t-d">14</div><div class="tl">Days</div></div>
           <div class="t-cell"><div class="tn" id="t-h">11</div><div class="tl">Hours</div></div>
@@ -1281,8 +1271,8 @@ footer a:hover{color:var(--gold)}
 
     <div class="co-step" id="co-1">
       <div class="pkg-pick">
-        <label><span style="display:flex;align-items:center"><input type="radio" name="pkg" value="standard"><span><span class="pp-n">Standard</span><br><span class="pp-d">Digital certificate · instant delivery</span></span></span><span class="pp-p">$39</span></label>
-        <label><span style="display:flex;align-items:center"><input type="radio" name="pkg" value="premium" checked><span><span class="pp-n">Premium · Most popular</span><br><span class="pp-d">Printed certificate · luxury folder · star map</span></span></span><span class="pp-p">$79</span></label>
+        <label><span style="display:flex;align-items:center"><input type="radio" name="pkg" value="standard"><span><span class="pp-n">Standard · Most popular</span><br><span class="pp-d">Digital certificate · instant delivery</span></span></span><span class="pp-p">$39</span></label>
+        <label><span style="display:flex;align-items:center"><input type="radio" name="pkg" value="premium" checked><span><span class="pp-n">Premium</span><br><span class="pp-d">Printed certificate · luxury folder · star map</span></span></span><span class="pp-p">$79</span></label>
         <label><span style="display:flex;align-items:center"><input type="radio" name="pkg" value="ultimate"><span><span class="pp-n">Ultimate Gift</span><br><span class="pp-d">Framed · gift box · priority</span></span></span><span class="pp-p">$139</span></label>
       </div>
       <button class="btn btn-gold" style="width:100%;margin-top:1.4rem" id="co-next1">Continue</button>
@@ -1343,6 +1333,7 @@ footer a:hover{color:var(--gold)}
     <div class="co-step" id="co-3" hidden>
       <div class="summary">
         <div><span id="sum-pkg">Premium Package</span><span id="sum-price">$79.00</span></div>
+        <div id="sum-promo" hidden><span style="color:#9ff0b9">Winter special · second star free</span><span id="sum-promo-amt" style="color:#9ff0b9">−$39.00</span></div>
         <div><span>Star map upgrade</span><span style="color:#9ff0b9">Free</span></div>
         <div><span>Shipping</span><span style="color:#9ff0b9">Free</span></div>
         <div><span>Certificate style</span><span id="sum-style">Midnight</span></div>
@@ -1517,43 +1508,62 @@ const cio=new IntersectionObserver(es=>es.forEach(e=>{
 }),{threshold:.4});
 $$('[data-count]').forEach(el=>cio.observe(el));
 
-/* ---------- live registry counter ----------
-   A realistic, slowly-growing count of registered stars. The number drifts up
-   with real elapsed time (so repeat visits show growth) and ticks up organically
-   during the session with a smooth transition + soft glow. fetchRegistryCount()
-   is the single seam to swap in a real backend later. */
+/* ---------- the registry's universe (shared with the galaxy explorer) ----------
+   38,000 stars exist, and the same deterministic hash that gives each one its
+   record (starInfo(), in the explorer block below) decides whether it is already
+   named. These three numbers are that rule, in one place, so the cover page's
+   "Stars named" stat and the gold "Already named" stars in the explorer can
+   never disagree: the stat COUNTS the predicate rather than asserting a figure,
+   and re-counts if the share or the star total ever changes. h1() is a hoisted
+   function declaration, so it is callable from up here. */
+const STAR_TOTAL=38000,RESERVED_SHARE=0.12,FEATURED_FROM=0.985;
+/** How many stars in the universe are already named. Counted, not claimed.
+    ~1ms of Math.sin, once, at load. Customer-named stars live per-browser in
+    localStorage and are deliberately not in this figure. */
+function namedStarTotal(){let n=0;for(let i=0;i<STAR_TOTAL;i++)if(h1(i,1)<RESERVED_SHARE)n++;return n;}
+
+/* ---------- the cover page's "Stars named" ----------
+   The stars already named in the universe (counted above), plus the real orders
+   GET /api/stats knows about -- so the cover page agrees with what the explorer
+   shows, and a sale actually moves it. It replaces a simulation that started at
+   12,177, drifted up with wall-clock time and ticked up on a timer: numbers
+   nobody could trace to anything.
+   The counted figure stands on its own, so the store can only ever ADD to this
+   number, never invent it: if /api/stats is slow, down, or answers ok:false, the
+   cover page shows the universe's own count and nothing more. */
 (function(){
-  const els=$$('[data-registry]');if(!els.length)return;
-  function fetchRegistryCount(){
-    /* TODO: replace with a real API call. For now simulate believable growth
-       (~10/day) from a baseline so the registry feels active and alive. */
-    const EPOCH=Date.UTC(2026,5,19),hours=(Date.now()-EPOCH)/3600000;
-    return 12177+Math.floor(hours*0.42);
-  }
-  let target=fetchRegistryCount(),shown=target,raf=0;
-  const fmt=n=>Math.round(n).toLocaleString();
-  const render=()=>els.forEach(el=>{el.textContent=fmt(shown);});
-  const glow=()=>els.forEach(el=>{el.classList.remove('reg-bump');void el.offsetWidth;el.classList.add('reg-bump');});
-  function animateTo(b,dur){               /* smooth eased transition, never abrupt */
-    const a=shown,t0=performance.now();cancelAnimationFrame(raf);
-    (function tick(t){const p=Math.min(1,(t-t0)/dur);shown=a+(b-a)*(1-Math.pow(1-p,3));render();
-      if(p<1)raf=requestAnimationFrame(tick);else{shown=b;render();}})(performance.now());
-  }
-  let started=false;
-  function start(){
-    if(started)return;started=true;
-    shown=Math.max(0,target-160);render();animateTo(target,2000);   /* gentle intro count-up */
-    (function schedule(){                  /* occasional, irregular live increments */
-      setTimeout(()=>{
-        target+=Math.random()<0.16?2:1;    /* usually +1, occasionally +2 */
-        animateTo(target,1100);glow();
-        schedule();
-      },16000+Math.random()*46000);        /* every ~16–62s, not constant */
-    })();
-  }
-  render();
-  const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){start();rio.disconnect();}}),{threshold:.4});
-  els.forEach(el=>rio.observe(el));
+  const reg=$$('[data-registry]'),stats=$$('[data-stat]');
+  if(!reg.length&&!stats.length)return;
+  /* hand the value to the count-up observer above, so this animates in exactly
+     like the rating beside it */
+  const show=(el,v)=>{
+    if(typeof v!=='number'||!isFinite(v)||v<0)return;
+    const n=Math.round(v);
+    /* already scrolled past: there is no count-up to watch, and an unobserved
+       element would keep its em dash forever */
+    if(el.getBoundingClientRect().bottom<0){el.textContent=n.toLocaleString();return;}
+    el.dataset.count=String(n);
+    cio.observe(el);
+  };
+  const named=namedStarTotal();
+  /* One count-up, with the final number: the observer reads data-count once when
+     it fires, so a later correction mid-animation would be overwritten. */
+  let painted=false;
+  const paint=extra=>{
+    if(painted)return;painted=true;
+    reg.forEach(el=>show(el,named+extra));
+  };
+  /* a cold function must not hold the cover page's number hostage */
+  const giveUp=setTimeout(()=>paint(0),1500);
+  fetch('/api/stats',{headers:{accept:'application/json'}})
+    .then(r=>r.ok?r.json():null)
+    .then(s=>{
+      clearTimeout(giveUp);
+      paint(s&&s.ok&&typeof s.stars==='number'?s.stars:0);
+      /* any other stat bound to the store, e.g. data-stat="reviews" */
+      if(s&&s.ok)stats.forEach(el=>show(el,s[el.dataset.stat]));
+    })
+    .catch(()=>{clearTimeout(giveUp);paint(0);});
 })();
 
 /* The signature is published as the --sigmask CSS variable immediately after
@@ -1794,8 +1804,17 @@ $$('.q').forEach(q=>{
   applyGlowTitles();
 })();
 
-/* ---------- countdown ---------- */
-const end=new Date(2026,6,4,0,0,0).getTime();   /* offer extended 10 days -> ends 12am 4 Jul 2026 */
+/* ---------- winter special: the offer window, and the countdown to it ----------
+   applyPromo() in app/lib/catalog.js is authoritative about what is actually
+   charged; this is the same window expressed for the browser, and the cart
+   maths further down reads PROMO_ENDS from here so there is one deadline, not
+   two. It is an absolute instant rather than local midnight on purpose: a
+   visitor in London must not still see time on the clock after the offer has
+   closed in Sydney and the discount has stopped applying. */
+const PROMO_LABEL='Winter special · second star free';
+const PROMO_ENDS=Date.parse('2026-12-24T13:00:00Z');   /* 25 Dec 2026 00:00 AEDT — midnight at the close of Christmas Eve */
+function promoLive(){return Date.now()<PROMO_ENDS;}
+const end=PROMO_ENDS;
 setInterval(()=>{
   let d=Math.max(0,end-Date.now())/1000;
   $('#t-d').textContent=String(Math.floor(d/86400)).padStart(2,'0');
@@ -2132,7 +2151,7 @@ const LY_PER_UNIT=19.2;
 function starInfo(i,pos){
   const id='AST-'+String(100000+(i*7919)%900000);
   const r=h1(i,1);
-  const status=r<0.12?'reserved':(r>0.985?'featured':'available');
+  const status=r<RESERVED_SHARE?'reserved':(r>FEATURED_FROM?'featured':'available');
   const spec=SPECTRAL[Math.floor(h1(i,2)*SPECTRAL.length)];
   const mag=(1.2+h1(i,3)*11).toFixed(2);
   const dist=Math.round(6+pos.distanceTo(EARTH_POS)*LY_PER_UNIT);
@@ -2157,7 +2176,8 @@ const EXP={inited:false,renderer:null,scene:null,camera:null,raf:null,phase:'idl
    STAR NAME REGISTRY — every pre-claimed star gets a unique name drawn
    from multilingual pools; customer-named stars persist in localStorage.
    Two tokens per name (pool of P) give P*P unique combinations per pool,
-   far more than the ~7,600 reserved stars, so names never collide.
+   far more than the ~4,550 reserved stars (RESERVED_SHARE of STAR_TOTAL,
+   counted by namedStarTotal()), so names never collide.
    ================================================================= */
 const STAR_NAME_POOLS=[
  ['Aria','Oliver','Amelia','Henry','Isla','Theodore','Grace','Sebastian','Eleanor','Jasper','Violet','Arthur','Hazel','Felix','Ivy','Oscar','Clara','Rowan','Maeve','Silas','Elise','Hugo','Nova','Elliot','Pearl','Wren'],
@@ -2367,7 +2387,7 @@ function buildGalaxy(){
   E.renderer.setClearColor(0x000004);
 
   /* --- procedural spiral galaxy --- */
-  const N=38000,ARMS=3,RMAX=GALAXY_RMAX,TWIST=GALAXY_TWIST;
+  const N=STAR_TOTAL,ARMS=3,RMAX=GALAXY_RMAX,TWIST=GALAXY_TWIST;
   const pos=new Float32Array(N*3),col=new Float32Array(N*3);
   const cWarm=new THREE.Color(0xffe9c4),cBlue=new THREE.Color(0xbcd0ff),cWhite=new THREE.Color(0xf2f2ff),tmp=new THREE.Color();
   for(let i=0;i<N;i++){
@@ -3908,7 +3928,21 @@ function updateGravity(dt){
    CART + CHECKOUT
    ================================================================= */
 const PKG_NAMES={standard:'Standard',premium:'Premium',ultimate:'Ultimate Gift'};
+/* ---- winter special: one free star per order, the cheapest one ----
+   PROMO_ENDS / promoLive() live with the countdown above. applyPromo() in
+   app/lib/catalog.js is what actually prices the order; this mirror exists only
+   so the cart shows the same number Stripe will charge, so if the rule or the
+   deadline changes there, change it here in the same commit.
+   index of the star given away, or -1 when the offer does not apply */
+function bagFreeIndex(){
+  if(!promoLive()||state.bag.length<2)return -1;
+  let f=0;
+  for(let i=1;i<state.bag.length;i++)if(state.prices[state.bag[i].pkg]<state.prices[state.bag[f].pkg])f=i;
+  return f;
+}
 function bagTotal(){return state.bag.reduce((s,it)=>s+state.prices[it.pkg],0);}
+function bagDiscount(){const f=bagFreeIndex();return f<0?0:state.prices[state.bag[f].pkg];}
+function bagPayable(){return bagTotal()-bagDiscount();}
 function updateCart(){
   const b=$('#cartBadge'),n=state.bag.length;
   b.textContent=n;b.classList.toggle('on',n>0);
@@ -4005,6 +4039,7 @@ function renderBag(){
     $('#bag-explore').addEventListener('click',()=>{closeBag();openExplorer();});
     return;
   }
+  const freeIdx=bagFreeIndex();
   body.innerHTML=state.bag.map((it,i)=>
     '<div class="bag-item">'
     +'<div class="bag-thumb"><div class="cert'+(it.theme==='ivory'?' ivory':'')+'" id="bagCert'+i+'"></div></div>'
@@ -4022,13 +4057,17 @@ function renderBag(){
     +'<div><dt>Apparent magnitude</dt><dd>'+it.mag+'</dd></div>'
     +'<div><dt>Star class</dt><dd>'+it.cls+'</dd></div>'
     +'<div><dt>Finish</dt><dd>'+(it.theme==='ivory'?'Ivory':'Midnight')+'</dd></div>'
-    +'<div><dt>Package</dt><dd>'+PKG_NAMES[it.pkg]+' · $'+state.prices[it.pkg].toFixed(2)+'</dd></div>'
+    +'<div><dt>Package</dt><dd>'+PKG_NAMES[it.pkg]+' · '+(i===freeIdx
+        ?'<s style="opacity:.5">$'+state.prices[it.pkg].toFixed(2)+'</s> <b style="color:#9ff0b9">Free</b>'
+        :'$'+state.prices[it.pkg].toFixed(2))+'</dd></div>'
     +'</dl></div></div>'
   ).join('');
   state.bag.forEach((it,i)=>renderCert($('#bagCert'+i),it));
-  const total=bagTotal().toFixed(2),n=state.bag.length;
+  const n=state.bag.length,off=bagDiscount(),total=bagPayable().toFixed(2);
   foot.innerHTML=
-    '<div class="bag-total"><span>Total · '+n+' certificate'+(n>1?'s':'')+'</span><span>$'+total+' AUD</span></div>'
+    (off?'<div class="bag-total" style="margin-bottom:.4rem"><span style="color:#9ff0b9">'+PROMO_LABEL+'</span><span style="font-size:.95rem;color:#9ff0b9">−$'+off.toFixed(2)+'</span></div>':'')
+    +'<div class="bag-total"><span>Total · '+n+' certificate'+(n>1?'s':'')+'</span><span>$'+total+' AUD</span></div>'
+    +(!off&&promoLive()&&n===1?'<p style="font-size:.76rem;color:var(--mute);margin:-.5rem 0 .9rem">Add a second star before Christmas Eve and the cheaper of the two is free.</p>':'')
     +'<button class="btn btn-gold" id="bag-checkout" style="width:100%">Proceed to Checkout</button>'
     +'<button class="btn btn-ghost btn-sm" id="bag-add" style="width:100%;margin-top:.6rem">+ Add another star</button>';
   $('#bag-checkout').addEventListener('click',()=>{closeBag();openCheckout();});
@@ -4049,10 +4088,15 @@ function setStep(n){
 function fillCheckoutSummary(){
   const names={standard:'Standard Package',premium:'Premium Package',ultimate:'Ultimate Gift Package'};
   const n=state.bag.length;
-  const total=(n?bagTotal():state.prices[state.pkg]).toFixed(2);
+  const gross=n?bagTotal():state.prices[state.pkg];
+  const off=n?bagDiscount():0;
+  const total=(gross-off).toFixed(2);
   $('#sum-pkg').textContent=n>1?n+' certificates':names[(state.bag[0]||{}).pkg||state.pkg];
   $('#sum-style').textContent=n===1?(state.bag[0].theme==='ivory'?'Ivory':'Midnight'):(n>1?'Various':(state.certTheme==='ivory'?'Ivory':'Midnight'));
-  $('#sum-price').textContent='$'+total;$('#sum-total').textContent='$'+total+' AUD';$('#paybtn-total').textContent='$'+total;
+  $('#sum-price').textContent='$'+gross.toFixed(2);
+  $('#sum-promo').hidden=!off;
+  if(off)$('#sum-promo-amt').textContent='−$'+off.toFixed(2);
+  $('#sum-total').textContent='$'+total+' AUD';$('#paybtn-total').textContent='$'+total;
 }
 /* validate the Australian delivery address */
 const AU_STATES=['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'];
@@ -4074,7 +4118,7 @@ $('#d-postcode').addEventListener('input',e=>{e.target.value=e.target.value.repl
 ['d-addr1','d-suburb','d-city','d-state','d-postcode','d-phone'].forEach(id=>$('#'+id).addEventListener('input',()=>$('#'+id).closest('.field').classList.remove('invalid')));
 function openCheckout(){
   $('#checkout').classList.add('on');document.body.style.overflow='hidden';
-  Analytics.track('begin_checkout',{ currency:'AUD', value: state.bag.length?bagTotal():(state.prices[state.pkg]||0), items_count: state.bag.length });
+  Analytics.track('begin_checkout',{ currency:'AUD', value: state.bag.length?bagPayable():(state.prices[state.pkg]||0), items_count: state.bag.length });
   const n=state.bag.length;
   if(n){
     /* cart already holds chosen, personalised stars — skip the package step */

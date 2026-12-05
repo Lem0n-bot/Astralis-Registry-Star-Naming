@@ -1,5 +1,13 @@
 // Centralised environment access. Never throws at import time — callers gate on
 // the is*Configured() helpers so missing keys degrade to clear errors, not crashes.
+
+/** A count from env: whole, non-negative, and 0 for anything unparseable, so a
+ *  typo in a dashboard variable can never add phantom stars to the registry. */
+const wholeNumber = (v) => {
+  const n = Math.trunc(Number(v));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
+
 export const ENV = {
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY || '',
   STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET || '',
@@ -23,6 +31,14 @@ export const ENV = {
   KV_URL: process.env.KV_REST_API_URL || '',
   KV_TOKEN: process.env.KV_REST_API_TOKEN || '',
   PUPPETEER_EXECUTABLE_PATH: process.env.PUPPETEER_EXECUTABLE_PATH || '',
+  // Real totals for everything that happened BEFORE lib/store.js started
+  // counting, so the published figure is the whole truth and not just the part
+  // this code watched. Look them up once (Stripe -> paid sessions; the store ->
+  // `astralis:review:*`) and set them. 0 means "nothing came before".
+  // These are data, not decoration: the whole point of /api/stats is that every
+  // number on the site can be traced to something that actually happened.
+  REGISTRY_BASELINE_STARS: wholeNumber(process.env.REGISTRY_BASELINE_STARS),
+  REGISTRY_BASELINE_REVIEWS: wholeNumber(process.env.REGISTRY_BASELINE_REVIEWS),
 };
 
 export const isStripeConfigured = () => !!ENV.STRIPE_SECRET_KEY;

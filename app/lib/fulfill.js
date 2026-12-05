@@ -26,12 +26,14 @@ import { Resend } from 'resend';
 import { getOrder, markPaid, claimStar, markEmailSent, markCertificate } from './orders';
 import { mintCertificate, renderAndStoreCertificate } from './certificates';
 import { orderConfirmationHtml, fulfillmentNotificationHtml, orderFulfilment } from './order-email';
+import { reviewRequestHtml } from './review-email';
 import {
   putOrder as putSnapshot,
   getOrder as getSnapshot,
   getBlob,
   acquireLock,
   releaseLock,
+  countOnce,
 } from './store.js';
 import { signToken } from './ids.js';
 import { ENV, isResendConfigured, OWNER_COPY_PACKAGES, ownerCopyWanted } from './env.js';
@@ -51,6 +53,11 @@ const PER_CERT_TIMEOUT_MS = Number(process.env.CERT_RENDER_TIMEOUT_MS || 22_000)
 const LOCK_WAIT_MS = Number(process.env.FULFIL_LOCK_WAIT_MS || 12_000);
 /** Cap on total attachment bytes per email, before base64 expansion. */
 const MAX_ATTACH_BYTES = Number(process.env.MAX_ATTACH_BYTES || 12_000_000);
+/** How long after delivery to ask the customer for a review. Resend holds the
+ *  message and sends it itself, so this is a number, not a schedule to run. */
+const REVIEW_DELAY_MS = Number(process.env.REVIEW_EMAIL_DELAY_MS || 30 * 60 * 1000);
+/** Kill switch for the review request. Set REVIEW_EMAILS=off to stop asking. */
+const REVIEW_ENABLED = String(process.env.REVIEW_EMAILS || 'on').toLowerCase() !== 'off';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -237,6 +244,8 @@ export async function fulfillOrder(orderId, payment, recovered, opts = {}) {
     // 5b: internal "new order to ship" notification to the owner, carrying the
     // rendered certificates so printing can start straight from the inbox.
     snap.ownerEmailStatus = await sendOwnerNotification(snap, certs);
+    // 5c: hand the review request to Resend to send half an hour from now.
+    snap.reviewEmailStatus = await scheduleReviewRequest(snap);
 
     snap.fulfilled = true;
     snap.fulfilledAt = Date.now();
@@ -260,6 +269,7 @@ export async function fulfillOrder(orderId, payment, recovered, opts = {}) {
       attachedPdfs,
       emailStatus: snap.emailStatus,
       ownerEmailStatus: snap.ownerEmailStatus,
+      reviewEmailStatus: snap.reviewEmailStatus,
       persisted,
       totalMs: since(t0),
     });
@@ -294,6 +304,14 @@ export async function fulfillOrder(orderId, payment, recovered, opts = {}) {
       if (!delivered) return { ok: false, error: 'store_unreachable_undelivered', order: snap };
       return { ok: true, alreadyFulfilled: false, degraded: true, order: snap };
     }
+
+    // 7: the public registry counters. Last, after the order is durably
+    // fulfilled, and consequence-free: the result is logged and otherwise
+    // ignored, because a counter is the least important thing in this function
+    // and nothing it does may change whether the customer got their
+    // certificates. Idempotent per order, so retries cannot inflate the
+    // registry.
+    await countFulfilledOrder(snap);
 
     return { ok: true, alreadyFulfilled: false, order: snap };
   } finally {
@@ -341,6 +359,34 @@ async function persistSnapshot(snap, phase) {
   } catch (err) {
     log.error('fulfil.snapshot_persist_failed', { orderNo: snap.orderNo, orderId: snap.id, phase, ...errFields(err) });
     return 'failed';
+  }
+}
+
+/**
+ * Add a delivered order to the public counters that /api/stats publishes
+ * ("stars named", "total reviews" on the home page).
+ *
+ * Reached only on the fully-durable path, which is what makes it honest: the
+ * count and the order snapshot are consistent, and a degraded order is counted
+ * when it is replayed, because the dedupe claim was never taken. Never fatal —
+ * the registry number being briefly low is not worth a webhook 500 that
+ * re-sends a receipt every hour for three days.
+ */
+async function countFulfilledOrder(snap) {
+  const stars = (snap.items || []).length;
+  if (!stars) return;
+  try {
+    const r = await countOnce(`order:${snap.id}`, { stars });
+    log.info('registry.counted', {
+      orderNo: snap.orderNo,
+      stars,
+      counted: r.counted,
+      durable: r.durable,
+      ...(r.reason ? { reason: r.reason } : {}),
+    });
+  } catch (err) {
+    // store.js does not throw, so this is belt-and-braces around a number.
+    log.warn('registry.count_failed', { orderNo: snap.orderNo, ...errFields(err) });
   }
 }
 
@@ -461,6 +507,96 @@ async function sendConfirmation(snap, certs) {
       ms: since(t0),
       ...errFields(err),
     });
+    return 'failed';
+  }
+}
+
+/**
+ * Ask the customer for a review half an hour after their order lands.
+ *
+ * Resend schedules the send itself (`scheduledAt`, accepted up to 72 hours
+ * out), so this is one API call during fulfilment and there is nothing left
+ * running afterwards: no cron to add, no queue, and no second invocation that
+ * could be the one that dies. The delay is wall-clock from here, which is
+ * within seconds of when the customer actually paid.
+ *
+ * Two rules this must not break:
+ *   - It is never fatal. The customer already has their certificates and their
+ *     receipt. A failed review request is logged and returned as a status, the
+ *     same way the owner copy is, and must never turn a delivered order into a
+ *     webhook 500 — that would have Stripe retry for three days and re-send the
+ *     receipt each time.
+ *   - It only goes to someone who actually received that receipt. Asking "how
+ *     did we do?" of a customer whose delivery failed is worse than silence.
+ *
+ * The idempotency key is what makes Stripe's retries safe: a replayed webhook
+ * asks Resend to schedule the same message again, and Resend returns the one it
+ * already holds instead of queueing a second. Resend keeps those keys for 24
+ * hours, so an order still being retried on day two of Stripe's three could in
+ * principle be asked twice — that needs the store to have been down the whole
+ * time, since a fulfilled snapshot short-circuits re-entry long before then.
+ *
+ * @returns {Promise<'scheduled'|'failed'|'skipped'>}
+ */
+async function scheduleReviewRequest(snap) {
+  const reason = !REVIEW_ENABLED
+    ? 'disabled'
+    : !isResendConfigured()
+      ? 'resend_not_configured'
+      : snap.emailStatus !== 'sent'
+        ? 'receipt_not_delivered'
+        : null;
+  if (reason) {
+    snap.deliveryLog.push({ ts: Date.now(), stage: 'review_email', status: 'skipped', reason });
+    log.info('review_email.skipped', { orderNo: snap.orderNo, reason });
+    return 'skipped';
+  }
+
+  const sendAt = new Date(Date.now() + REVIEW_DELAY_MS);
+  // Same signed token as the portal: holding the confirmation email is the
+  // credential, so there is no account to make and nothing new to secure.
+  const reviewUrl = `${publicBase()}/review/${snap.id}?token=${snap.token}`;
+
+  try {
+    const resend = new Resend(ENV.RESEND_API_KEY);
+    const res = await withRetry(
+      async () => {
+        const r = await resend.emails.send(
+          {
+            from: ENV.RESEND_FROM,
+            to: snap.email,
+            subject: `How did we do? · ${snap.orderNo}`,
+            html: reviewRequestHtml(snap, { reviewUrl }),
+            scheduledAt: sendAt.toISOString(),
+          },
+          { idempotencyKey: `review:${snap.id}` }
+        );
+        if (r && r.error) throw new Error(r.error.message || 'resend_error');
+        return r;
+      },
+      // One retry only: this runs after the renders and both receipts, so it is
+      // the last thing standing between here and the route's maxDuration.
+      { tries: 2, baseDelayMs: 400 }
+    );
+    snap.reviewEmailAt = sendAt.getTime();
+    snap.deliveryLog.push({
+      ts: Date.now(),
+      stage: 'review_email',
+      status: 'scheduled',
+      sendAt: sendAt.toISOString(),
+      providerId: res?.data?.id || null,
+    });
+    log.info('review_email.scheduled', {
+      orderNo: snap.orderNo,
+      email: snap.email,
+      providerId: res?.data?.id || null,
+      sendAt: sendAt.toISOString(),
+      delayMs: REVIEW_DELAY_MS,
+    });
+    return 'scheduled';
+  } catch (err) {
+    snap.deliveryLog.push({ ts: Date.now(), stage: 'review_email', status: 'failed', error: String(err?.message || err) });
+    log.error('review_email.failed', { orderNo: snap.orderNo, email: snap.email, ...errFields(err) });
     return 'failed';
   }
 }

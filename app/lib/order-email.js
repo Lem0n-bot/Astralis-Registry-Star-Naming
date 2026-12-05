@@ -5,16 +5,18 @@
  * greeting, an order summary, a preview + download link per star, and a button
  * to the no-login order portal where everything can be re-downloaded.
  */
-import { formatMoney } from './catalog';
+import { formatMoney, orderDiscount, PROMO } from './catalog';
 
-const BG_URL = 'https://astralisregistry.com/email-bg.png';
-const esc = (s) =>
+// Shared with ./review-email.js so the two messages cannot drift apart — the
+// customer sees them half an hour apart and they have to look like one sender.
+export const BG_URL = 'https://astralisregistry.com/email-bg.png';
+export const esc = (s) =>
   String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const PKG_NAMES = { standard: 'Standard', premium: 'Premium', ultimate: 'Ultimate Gift' };
 
 // Derive a friendly first name from the buyer's email (we don't collect a name).
-function greetingName(email) {
+export function greetingName(email) {
   const local = String(email || '').split('@')[0] || '';
   const word = local.replace(/[._-]+/g, ' ').trim().split(' ')[0] || '';
   if (!word || /\d/.test(word) || word.length < 2) return 'customer';
@@ -35,8 +37,27 @@ function summaryRow(it) {
       ${coords ? `<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6E7799;margin-top:2px;">${esc(coords)}</div>` : ''}
     </td>
     <td align="right" style="padding:14px 0;border-top:1px solid rgba(255,255,255,0.08);font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#C9D0E6;white-space:nowrap;">
-      ${formatMoney(it.priceCents, '')}
+      ${
+        it.discountCents
+          ? `<span style="text-decoration:line-through;color:#6E7799;">${formatMoney(it.priceCents, '')}</span><br><span style="color:#9FF0B9;">Free</span>`
+          : formatMoney(it.priceCents, '')
+      }
     </td>
+  </tr>`;
+}
+
+/**
+ * The promo line of the receipt. Printed between the items and the total so the
+ * customer can see what came off, rather than being shown a number smaller than
+ * the prices above it with no explanation.
+ */
+function discountRow(order) {
+  const off = orderDiscount(order);
+  if (!off) return '';
+  return `
+  <tr>
+    <td style="padding:13px 0 0 0;border-top:1px solid rgba(255,255,255,0.08);font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#9FF0B9;">${esc(PROMO.label)}</td>
+    <td align="right" style="padding:13px 0 0 0;border-top:1px solid rgba(255,255,255,0.08);font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#9FF0B9;white-space:nowrap;">&minus;${esc(formatMoney(off, ''))}</td>
   </tr>`;
 }
 
@@ -156,6 +177,7 @@ export function fulfillmentNotificationHtml(order, opts = {}) {
       return `<li style="margin-bottom:12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#0b1020;">
         <b>${esc(it.name)}</b> — ${esc(PKG_NAMES[it.pkg] || it.pkg)} &middot; ${esc(it.theme === 'ivory' ? 'Ivory' : 'Midnight')}${it.star?.id ? ` &middot; ${esc(it.star.id)}` : ''}${it.cons ? ` &middot; ${esc(it.cons)}` : ''}
         <span style="display:inline-block;margin-left:4px;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:bold;background:${t.bg};color:${t.color};">${esc(t.label)}</span>
+        ${it.discountCents ? '<span style="display:inline-block;margin-left:4px;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:bold;background:#e7f6ee;color:#1f7a4d;">FREE</span>' : ''}
         ${coords ? `<br><span style="color:#6E7799;font-size:12px;">${esc(coords)}</span>` : ''}
       </li>`;
     })
@@ -168,6 +190,11 @@ export function fulfillmentNotificationHtml(order, opts = {}) {
     <tr><td style="padding:20px 26px;background:#0b1020;">
       <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#D9B96C;">Astralis &middot; New order</div>
       <div style="font-family:Arial,Helvetica,sans-serif;font-size:21px;color:#ffffff;margin-top:5px;">${esc(order.orderNo)} &middot; ${esc(formatMoney(order.totalCents, order.currency))}</div>
+      ${
+        orderDiscount(order)
+          ? `<div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#9FF0B9;margin-top:4px;">${esc(PROMO.label)} &middot; &minus;${esc(formatMoney(orderDiscount(order), ''))} (still print and post every star below)</div>`
+          : ''
+      }
     </td></tr>
     <tr><td style="padding:13px 26px;background:${f.bg};">
       <div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;letter-spacing:.4px;color:${f.color};">${f.digitalOnly ? '&#10003; ' : '&#10148; '}${f.banner}</div>
@@ -292,6 +319,7 @@ export function orderConfirmationHtml(order, opts = {}) {
       <tr><td style="padding:4px 32px 8px 32px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
           ${order.items.map(summaryRow).join('')}
+          ${discountRow(order)}
           <tr><td style="padding:14px 0 0 0;border-top:1px solid rgba(217,185,108,0.3);font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#F2ECDD;">Total</td>
           <td align="right" style="padding:14px 0 0 0;border-top:1px solid rgba(217,185,108,0.3);font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;color:#D9B96C;white-space:nowrap;">${esc(formatMoney(order.totalCents, order.currency))}</td></tr>
         </table>

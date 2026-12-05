@@ -37,15 +37,23 @@ const mem =
   (globalThis.__astralisStore = {
     orders: new Map(), // orderId -> fulfilled snapshot
     certs: new Map(), // certId -> record
+    reviews: new Map(), // orderId -> customer review
     blobs: new Map(), // `${certId}:${format}` -> Buffer
     locks: new Map(), // orderId -> expiry timestamp
     rates: new Map(), // rate-limit key -> { n, until }
     short: new Map(), // short-lived key -> { value, expires }
+    counts: new Map(), // public counter name -> total
+    counted: new Set(), // dedupe tokens already counted
   });
 
 /** Breaker + last-ping state. Kept on the shared object so it survives a dev
  *  hot-reload, and tolerated as missing on an object an older build created. */
 const kvState = (mem.kv ||= { downUntil: 0, lastLogAt: 0, lastError: null, ping: null });
+/** Same tolerance for the reviews map, which arrived after the others. */
+const memReviews = (mem.reviews ||= new Map());
+/** ...and for the public counters, which arrived after that. */
+const memCounts = (mem.counts ||= new Map());
+const memCounted = (mem.counted ||= new Set());
 
 let _kv = null;
 
@@ -64,6 +72,9 @@ const OKEY = (id) => `astralis:order:${id}`;
 const CKEY = (id) => `astralis:cert:${id}`;
 const BKEY = (id, f) => `astralis:blob:${id}:${f}`;
 const LKEY = (id) => `astralis:lock:${id}`;
+const RKEY = (id) => `astralis:review:${id}`;
+const CNTKEY = (name) => `astralis:count:${name}`;
+const COUNTED = (token) => `astralis:counted:${token}`;
 const KEEPALIVE_KEY = 'astralis:keepalive';
 const KEEPALIVE_HITS_KEY = 'astralis:keepalive:hits';
 /**
@@ -268,6 +279,115 @@ export async function getCert(certId) {
   const r = await kvOp('cert_read', () => k.get(CKEY(certId)));
   if (r.ok) return r.value || null;
   return mem.certs.get(certId) || null;
+}
+
+/**
+ * Persist a customer review, keyed by the order it came from — one review per
+ * order, so a double submit overwrites rather than duplicates.
+ *
+ * Same contract as every other write here: reports rather than throws, and
+ * degrades to memory when the store is unreachable. That is survivable because
+ * the owner is emailed a copy of every review as it arrives: a degraded store
+ * costs the archive, not the review itself.
+ */
+export async function putReview(review) {
+  const k = await kvClient();
+  if (!k) {
+    memReviews.set(review.orderId, review);
+    return noClientWrite();
+  }
+  const r = await kvOp('review_write', () => k.set(RKEY(review.orderId), review));
+  if (r.ok) return wrote('kv');
+  memReviews.set(review.orderId, review);
+  return writeFailed(r);
+}
+
+/** The review left for an order, or null. Null is also what an unreachable
+ *  store answers, so callers must treat it as "not known", not "never left". */
+export async function getReview(orderId) {
+  if (!orderId) return null;
+  const k = await kvClient();
+  if (!k) return memReviews.get(orderId) || null;
+  const r = await kvOp('review_read', () => k.get(RKEY(orderId)));
+  if (r.ok) return r.value || null;
+  return memReviews.get(orderId) || null;
+}
+
+/* ── Public counters ─────────────────────────────────────────────
+ *
+ * The numbers the site publishes for "stars named" and "total reviews". They are
+ * counted here, where the thing actually happens, because the site used to
+ * simulate both and a figure nobody can trace is a figure nobody should publish.
+ * GET /api/stats reads them; nothing else may write them.
+ *
+ * Counting is claim-then-add so Stripe's retries cannot inflate the registry:
+ * the token (one per order, one per review) is taken with SET NX and only the
+ * caller that wins the claim adds to the totals. If the claim lands and an
+ * INCRBY then fails, that increment is lost for good -- which is the direction
+ * to err in. A count that is slightly low is honest; one that drifts upward on
+ * every webhook retry is not.
+ */
+
+/**
+ * Add to the public counters, at most once per `token`.
+ * @param {string} token dedupe key, e.g. `order:<id>` or `review:<id>`
+ * @param {Record<string,number>} deltas counter name -> amount to add
+ * @returns {Promise<{counted:boolean, durable:boolean, reason?:string}>}
+ *   `counted:false` with reason `already_counted` is the normal answer on a
+ *   retry. Never throws, like everything else here.
+ */
+export async function countOnce(token, deltas) {
+  const entries = Object.entries(deltas || {}).filter(([, d]) => Number(d) > 0);
+  if (!token || !entries.length) return { counted: false, durable: false, reason: 'nothing_to_count' };
+
+  const k = await kvClient();
+  if (!k) {
+    // Nowhere durable to claim. With KV configured that is an outage and the
+    // count is simply not recorded: because the claim was never taken, a replay
+    // once the store is back counts it then.
+    if (isKvConfigured()) return { counted: false, durable: false, reason: 'kv_unavailable' };
+    if (memCounted.has(token)) return { counted: false, durable: false, reason: 'already_counted' };
+    memCounted.add(token);
+    for (const [name, d] of entries) memCounts.set(name, (Number(memCounts.get(name)) || 0) + Number(d));
+    return { counted: true, durable: false };
+  }
+
+  const claim = await kvOp('count_claim', () => k.set(COUNTED(token), Date.now(), { nx: true }));
+  if (!claim.ok) return { counted: false, durable: false, reason: claim.unreachable ? 'kv_unreachable' : 'kv_rejected' };
+  if (!(claim.value === 'OK' || claim.value === true)) return { counted: false, durable: true, reason: 'already_counted' };
+
+  for (const [name, d] of entries) {
+    const r = await kvOp('count_incr', () => k.incrby(CNTKEY(name), Number(d)));
+    // The claim is spent, so this increment will not be retried: loud in the
+    // logs rather than quietly missing from the published number.
+    if (!r.ok) log.error('store.count_lost', { counter: name, delta: Number(d), token, error: r.error });
+  }
+  return { counted: true, durable: true };
+}
+
+/**
+ * Read the public counters.
+ * @returns {Promise<{ok:boolean, store:string, counts:Record<string,number>, reason?:string}>}
+ *   `ok:false` means the store did not answer, so the zeros in `counts` are an
+ *   absence of knowledge, not real totals -- callers must not publish them.
+ */
+export async function getCounts(names) {
+  const counts = Object.fromEntries(names.map((n) => [n, 0]));
+  const k = await kvClient();
+  if (!k) {
+    for (const n of names) counts[n] = Number(memCounts.get(n)) || 0;
+    // With no KV configured at all, memory IS the store (the documented local
+    // dev mode) and this answer is as true as it gets. Configured-but-silent is
+    // an outage, and zeros would be a lie.
+    if (isKvConfigured()) return { ok: false, store: 'memory', counts, reason: 'kv_unavailable' };
+    return { ok: true, store: 'memory', counts };
+  }
+  const r = await kvOp('count_read', () => k.mget(...names.map(CNTKEY)));
+  if (!r.ok) return { ok: false, store: 'memory', counts, reason: r.unreachable ? 'kv_unreachable' : 'kv_rejected' };
+  (Array.isArray(r.value) ? r.value : []).forEach((v, i) => {
+    counts[names[i]] = Number(v) || 0;
+  });
+  return { ok: true, store: 'kv', counts };
 }
 
 /** Cache a rendered blob. Best-effort by design — callers must stay correct when

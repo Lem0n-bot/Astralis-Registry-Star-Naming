@@ -13,6 +13,54 @@ export const PACKAGES = {
   ultimate: { name: 'Ultimate Gift Package', priceCents: 13900, desc: 'Framed · gift box · priority' },
 };
 
+/**
+ * Winter special: buy one star, get one free.
+ *
+ * ONE free star per order — the cheapest one — whenever the cart holds two
+ * or more. Deliberately not "one free per pair": the promo block on the site
+ * reads "add a second star to your order and it's on us", and this file is the
+ * only thing that decides what a customer is actually charged, so the two have
+ * to say the same thing. Change them in the same commit, or the site advertises
+ * a price it will not honour.
+ *
+ * The window closes at midnight at the close of Christmas Eve, Sydney time (the
+ * business is Australian and every price here is AUD), written as the
+ * equivalent UTC instant because the functions run in UTC.
+ */
+export const PROMO = {
+  code: 'WINTER-BOGO-2026',
+  label: 'Winter special · second star free',
+  minItems: 2,
+  endsAt: Date.parse('2026-12-24T13:00:00Z'), // 2026-12-25 00:00 AEDT (UTC+11)
+};
+
+/** Is the offer running at `at`? */
+export const promoActive = (at = Date.now()) => at < PROMO.endsAt;
+
+/**
+ * Apply the promo to an already-priced item list, in place: the cheapest item
+ * gets a `discountCents` equal to its own price, i.e. it becomes free. Call it
+ * only with catalogue prices already on the items, never with anything the
+ * client sent — this is what decides the amount Stripe charges.
+ * @returns {number} the discount applied, in cents (0 when the promo is off)
+ */
+export function applyPromo(items, at = Date.now()) {
+  if (!Array.isArray(items) || items.length < PROMO.minItems || !promoActive(at)) return 0;
+  let free = 0;
+  for (let i = 1; i < items.length; i++) {
+    if (items[i].priceCents < items[free].priceCents) free = i;
+  }
+  items[free].discountCents = items[free].priceCents;
+  return items[free].priceCents;
+}
+
+/** What one line actually costs once the promo is applied. Never negative. */
+export const lineTotal = (it) => Math.max(0, (it?.priceCents || 0) - (it?.discountCents || 0));
+
+/** Total promo discount on an order, in cents. */
+export const orderDiscount = (order) =>
+  (order?.items || []).reduce((sum, it) => sum + (it.discountCents || 0), 0);
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const AU_STATES = ['NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'ACT', 'NT'];
 const MAX_ITEMS = 20;
@@ -21,7 +69,7 @@ const STR = (v, max = 200) => String(v == null ? '' : v).trim().slice(0, max);
 
 /**
  * @typedef {{id:string,ra:string,dec:string,cons:string,mag:string,cls:string,sec:string}} Star
- * @typedef {{pkg:string,priceCents:number,name:string,recip:string,occ:string,msg:string,theme:'midnight'|'ivory',cons:string,star:Star}} OrderItem
+ * @typedef {{pkg:string,priceCents:number,discountCents:number,name:string,recip:string,occ:string,msg:string,theme:'midnight'|'ivory',cons:string,star:Star}} OrderItem
  * @typedef {{name:string,address1:string,address2:string,suburb:string,city:string,state:string,postcode:string,phone:string,email:string,country:'Australia'}} Delivery
  * @typedef {{email:string,items:OrderItem[],delivery:Delivery,totalCents:number,currency:string}} ValidatedOrder
  */
@@ -73,6 +121,8 @@ export function validateOrderInput(body) {
     items.push({
       pkg,
       priceCents,
+      // Set by applyPromo() below, once every line has its catalogue price.
+      discountCents: 0,
       name: STR(it.name, 60) || 'Unnamed star',
       recip: STR(it.recip, 60),
       occ: STR(it.occ, 40),
@@ -92,6 +142,9 @@ export function validateOrderInput(body) {
       },
     });
   }
+
+  // Discounted last, from the catalogue amounts above and nothing else.
+  totalCents -= applyPromo(items);
 
   return { ok: true, order: { email, items, delivery, totalCents, currency: CURRENCY } };
 }
