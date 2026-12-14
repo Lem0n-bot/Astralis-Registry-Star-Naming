@@ -1,6 +1,6 @@
 /**
  * Astralis — production Next.js configuration for Vercel
- * Domain: astralis.com.au
+ * Domain: astralisregistry.com
  *
  * Notes:
  * - SSL certificates are provisioned and renewed automatically by Vercel
@@ -81,8 +81,8 @@ const nextConfig = {
       // Canonical host: www -> apex (permanent, HTTPS)
       {
         source: '/:path*',
-        has: [{ type: 'host', value: 'www.astralis.com.au' }],
-        destination: 'https://astralis.com.au/:path*',
+        has: [{ type: 'host', value: 'www.astralisregistry.com' }],
+        destination: 'https://astralisregistry.com/:path*',
         permanent: true,
       },
     ];

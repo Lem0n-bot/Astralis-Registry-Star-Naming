@@ -57,6 +57,25 @@
 <link rel="icon" href="/logo.png" type="image/png">
 <link rel="apple-touch-icon" href="/logo.png">
 <meta name="theme-color" content="#080A18">
+<!-- Canonical + social cards. The canonical host must match CANONICAL_HOST in
+     middleware.js and the redirect in next.config.mjs; change all three together.
+     TODO: og:image is the 1024x1024 logo. A purpose-built 1200x630 card would
+     render better in link previews. -->
+<link rel="canonical" href="https://astralisregistry.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Astralis">
+<meta property="og:locale" content="en_AU">
+<meta property="og:url" content="https://astralisregistry.com/">
+<meta property="og:title" content="Astralis | Name a Star for Someone Special">
+<meta property="og:description" content="Name a star as a timeless symbolic gift. Personalised certificate, celestial coordinates and a luxury keepsake package. Instant digital delivery available.">
+<meta property="og:image" content="https://astralisregistry.com/logo.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="1024">
+<meta property="og:image:alt" content="The Astralis celestial registry emblem">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Astralis | Name a Star for Someone Special">
+<meta name="twitter:description" content="Name a star as a timeless symbolic gift. Personalised certificate, celestial coordinates and a luxury keepsake package.">
+<meta name="twitter:image" content="https://astralisregistry.com/logo.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"Star Naming Gift Package","brand":{"@type":"Brand","name":"Astralis"},"description":"Symbolic star naming certificate gift packages with personalised certificate and celestial coordinates.","offers":{"@type":"AggregateOffer","lowPrice":"39","highPrice":"139","priceCurrency":"AUD"}}
 </script>
@@ -1092,8 +1111,8 @@ footer a:hover{color:var(--gold)}
     </div>
     <div class="cols">
       <div><h5>Shop</h5><ul><li><a href="#packages">Packages</a></li><li><a href="#occasions">Occasions</a></li><li><a href="#personalise">Personalise</a></li></ul></div>
-      <div><h5>Company</h5><ul><li><a href="#" data-page="faq">FAQ</a></li><li><a href="#" data-page="about">About</a></li><li><a href="#" data-page="contact">Contact</a></li></ul></div>
-      <div><h5>Legal</h5><ul><li><a href="#" data-page="terms">Terms</a></li><li><a href="#" data-page="privacy">Privacy</a></li><li><a href="#" data-page="refunds">Refunds</a></li></ul></div>
+      <div><h5>Company</h5><ul><li><a href="/faq" data-page="faq">FAQ</a></li><li><a href="/about" data-page="about">About</a></li><li><a href="/contact" data-page="contact">Contact</a></li></ul></div>
+      <div><h5>Legal</h5><ul><li><a href="/terms" data-page="terms">Terms</a></li><li><a href="/privacy" data-page="privacy">Privacy</a></li><li><a href="/refunds" data-page="refunds">Refunds</a></li></ul></div>
     </div>
   </div>
   <div class="wrap fineprint">
@@ -1129,7 +1148,7 @@ footer a:hover{color:var(--gold)}
         <svg class="cc-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
         Your Journey Through the Stars
       </h4>
-      <p class="cc-desc" id="ccDesc">We use cookies, including <b>Google Analytics</b>, to improve your experience. Analytics loads only if you accept. <a href="#" data-page="privacy" class="cc-link">Privacy Policy</a>.</p>
+      <p class="cc-desc" id="ccDesc">We use cookies, including <b>Google Analytics</b>, to improve your experience. Analytics loads only if you accept. <a href="/privacy" data-page="privacy" class="cc-link">Privacy Policy</a>.</p>
     </div>
     <div class="cc-actions">
       <button class="cc-btn cc-decline" type="button" id="ccDecline">Decline</button>
@@ -4408,7 +4427,13 @@ function closeSubpage(){
   $('#subpage').classList.remove('on');
   document.body.style.overflow='';
 }
-$$('a[data-page]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openSubpage(a.dataset.page);}));
+/* Sub-page links carry a real href (/faq, /terms, ...) so crawlers and
+   middle-click/cmd-click reach the server-rendered page, while a plain left
+   click is intercepted and shown as the in-site overlay. */
+$$('a[data-page]').forEach(a=>a.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+  e.preventDefault();openSubpage(a.dataset.page);
+}));
 $('#subClose').addEventListener('click',closeSubpage);
 $('#subLogo').addEventListener('click',e=>{e.preventDefault();closeSubpage();});
 $('#subpage').addEventListener('click',e=>{

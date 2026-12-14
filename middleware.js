@@ -9,7 +9,15 @@ import { ADMIN_COOKIE, verifySession, isAdminSecretConfigured } from './app/lib/
  * layer that also canonicalises the host to the apex domain, and it is where
  * the private admin pages are gated.
  */
-const CANONICAL_HOST = 'astralis.com.au';
+/**
+ * The live domain. Every money path already points here (the Stripe redirect
+ * base in create-session, the Resend sender, and every link in the order and
+ * review emails); this constant was left on an older domain, so
+ * www.astralisregistry.com was never folded into the apex and could be indexed
+ * as a duplicate site. Change this, the redirect in next.config.mjs, and the
+ * canonical/og:url tags in public/index.html together.
+ */
+const CANONICAL_HOST = 'astralisregistry.com';
 
 /**
  * Paths behind the admin cookie. Deliberately NOT all of /api/admin:
