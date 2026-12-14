@@ -76,11 +76,62 @@
 <meta name="twitter:title" content="Astralis | Name a Star for Someone Special">
 <meta name="twitter:description" content="Name a star as a timeless symbolic gift. Personalised certificate, celestial coordinates and a luxury keepsake package.">
 <meta name="twitter:image" content="https://astralisregistry.com/logo.png">
+<!-- Structured data. Prices MUST match app/lib/catalog.js PACKAGES (3900 / 7900 /
+     13900 cents). There is deliberately NO aggregateRating or review markup: the
+     4.9 rating and "10,000+ customers" in the hero are not real figures, and
+     publishing them here would be a Google spam-policy violation and misleading
+     conduct under the ACL. Add rating markup only when it can be computed from
+     real reviews via /api/stats. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Product","name":"Star Naming Gift Package","brand":{"@type":"Brand","name":"Astralis"},"description":"Symbolic star naming certificate gift packages with personalised certificate and celestial coordinates.","offers":{"@type":"AggregateOffer","lowPrice":"39","highPrice":"139","priceCurrency":"AUD"}}
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Astralis Star Naming Gift Package",
+  "url": "https://astralisregistry.com/",
+  "image": ["https://astralisregistry.com/logo.png"],
+  "description": "Symbolic star naming as a gift: choose a star in an interactive registry, name it, and receive a personalised certificate bearing the name, registry ID and celestial coordinates. Digital delivery in minutes; printed and framed packages shipped across Australia.",
+  "brand": { "@type": "Brand", "name": "Astralis" },
+  "category": "Gifts & Keepsakes",
+  "offers": {
+    "@type": "AggregateOffer",
+    "priceCurrency": "AUD",
+    "lowPrice": "39.00",
+    "highPrice": "139.00",
+    "offerCount": 3,
+    "availability": "https://schema.org/InStock",
+    "url": "https://astralisregistry.com/#packages",
+    "areaServed": { "@type": "Country", "name": "Australia" },
+    "offers": [
+      { "@type": "Offer", "name": "Standard Package", "price": "39.00", "priceCurrency": "AUD", "availability": "https://schema.org/InStock", "description": "Digital certificate and star map, delivered instantly as high-resolution PDFs." },
+      { "@type": "Offer", "name": "Premium Package", "price": "79.00", "priceCurrency": "AUD", "availability": "https://schema.org/InStock", "description": "Printed certificate, luxury presentation folder and personalised star map." },
+      { "@type": "Offer", "name": "Ultimate Gift Package", "price": "139.00", "priceCurrency": "AUD", "availability": "https://schema.org/InStock", "description": "Framed certificate, luxury gift box, exclusive star map and priority processing." }
+    ]
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Astralis",
+  "alternateName": "Astralis Celestial Registry",
+  "url": "https://astralisregistry.com/",
+  "logo": "https://astralisregistry.com/logo.png",
+  "description": "An Australian celestial gifting company offering symbolic star naming, personalised certificates and keepsake packages. Star names are recorded in the private Astralis Registry and are not recognised by the International Astronomical Union.",
+  "areaServed": { "@type": "Country", "name": "Australia" },
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "email": "help.astralis@gmail.com",
+    "availableLanguage": "English",
+    "areaServed": "AU"
+  }
+}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Three.js is fetched on demand (see loadThree), so warm the connection early. -->
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <!-- Publishes the GA4 Measurement ID from server env as window.__GA4_ID__ (empty
      when unset). Deferred so it never blocks first paint; analytics itself loads
@@ -1413,7 +1464,6 @@ footer a:hover{color:var(--gold)}
   </aside>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 'use strict';
 /* =================================================================
@@ -1421,6 +1471,44 @@ footer a:hover{color:var(--gold)}
    ================================================================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* -----------------------------------------------------------------
+   Three.js, on demand.
+
+   r128 is ~580KB and ONLY the galaxy explorer uses it, so loading it in the
+   document meant every visitor paid for it — including the ones who read a
+   certificate, a sub-page, or bounced. It is now fetched on first intent.
+
+   Nothing may construct a THREE object at parse time; EXP.target, the Earth
+   reference point and the gravity scratch vector are all built on first use
+   for exactly this reason. Keep it that way — a `new THREE.Vector3()` at the
+   top level of this script would throw before the explorer ever opens.
+   ----------------------------------------------------------------- */
+const THREE_SRC='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+let _threePromise=null;
+function loadThree(){
+  if(window.THREE)return Promise.resolve();
+  if(_threePromise)return _threePromise;
+  _threePromise=new Promise((resolve,reject)=>{
+    const sc=document.createElement('script');
+    sc.src=THREE_SRC;sc.async=true;
+    sc.onload=()=>window.THREE?resolve():reject(new Error('three_absent'));
+    /* clear the cache so a later attempt can retry a transient failure */
+    sc.onerror=()=>{_threePromise=null;reject(new Error('three_unreachable'));};
+    document.head.appendChild(sc);
+  });
+  return _threePromise;
+}
+/* Warm it on the first hint of intent — hovering or touching any launch
+   control — so the click itself has nothing to wait for. Costs a visitor who
+   never goes near the explorer precisely nothing. */
+(function(){
+  const warm=()=>{loadThree().catch(()=>{});};
+  ['pointerenter','touchstart','focusin'].forEach(ev=>
+    document.addEventListener(ev,e=>{
+      if(e.target.closest&&e.target.closest('[data-launch]'))warm();
+    },{passive:true,capture:true}));
+})();
 const state={selectedStar:null,reservedStar:null,reserveEnds:0,pkg:'premium',certTheme:'midnight',bag:[],emailVerified:false,delivery:null,prices:{standard:39,premium:79,ultimate:139}};
 
 /* ============================================================================
@@ -2166,8 +2254,12 @@ function rndDir(){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,s=Math.sqr
 function h1(i,salt){let x=Math.sin(i*127.1+salt*311.7)*43758.5453;return x-Math.floor(x);}
 /* galaxy geometry shared by the scene builder and the star catalogue */
 const GALAXY_RMAX=260,GALAXY_TWIST=4.4;
-/* Earth (our Sun) on the Orion Spur — the reference point for catalogued distances */
-const EARTH_POS=(()=>{const r=150,ang=r/GALAXY_RMAX*GALAXY_TWIST+0.45;return new THREE.Vector3(Math.cos(ang)*r,1.5,Math.sin(ang)*r);})();
+/* Earth (our Sun) on the Orion Spur — the reference point for catalogued distances.
+   The coordinates are plain maths; only the Vector3 needs Three.js, so it is built
+   on first use rather than at parse time (see loadThree). */
+const EARTH_XYZ=(()=>{const r=150,ang=r/GALAXY_RMAX*GALAXY_TWIST+0.45;return [Math.cos(ang)*r,1.5,Math.sin(ang)*r];})();
+let _earthPos=null;
+const earthPos=()=>_earthPos||(_earthPos=new THREE.Vector3(EARTH_XYZ[0],EARTH_XYZ[1],EARTH_XYZ[2]));
 /* scene units -> light years, sized so the far rim of the galaxy reads ~7,900 ly */
 const LY_PER_UNIT=19.2;
 function starInfo(i,pos){
@@ -2176,7 +2268,7 @@ function starInfo(i,pos){
   const status=r<RESERVED_SHARE?'reserved':(r>FEATURED_FROM?'featured':'available');
   const spec=SPECTRAL[Math.floor(h1(i,2)*SPECTRAL.length)];
   const mag=(1.2+h1(i,3)*11).toFixed(2);
-  const dist=Math.round(6+pos.distanceTo(EARTH_POS)*LY_PER_UNIT);
+  const dist=Math.round(6+pos.distanceTo(earthPos())*LY_PER_UNIT);
   const ang=(Math.atan2(pos.z,pos.x)+Math.PI)/(2*Math.PI);
   const ci=Math.floor(ang*CONSTELLATIONS.length)%CONSTELLATIONS.length;
   const raH=Math.floor(ang*24),raM=Math.floor((ang*24%1)*60),raS=Math.floor((((ang*24%1)*60)%1)*60);
@@ -2188,7 +2280,7 @@ function starInfo(i,pos){
 }
 
 const EXP={inited:false,renderer:null,scene:null,camera:null,raf:null,phase:'idle',
-  groups:{},indexMaps:{},positions:null,target:new THREE.Vector3(0,0,0),
+  groups:{},indexMaps:{},positions:null,target:null, /* THREE.Vector3; built in buildGalaxy() */
   sph:{r:340,theta:0.6,phi:1.15},vel:{t:0,p:0},tween:null,hover:-1,
   constLine:null,detailLayer:null,labels:[],audio:null,meteors:[],nextMeteor:Infinity,
   blackHole:null,nextShower:Infinity,
@@ -2399,6 +2491,7 @@ function labelSprite(text,color){
 
 function buildGalaxy(){
   const E=EXP;
+  if(!E.target)E.target=new THREE.Vector3(0,0,0);
   E.scene=new THREE.Scene();
   E.scene.background=spaceBackdrop();
   E.scene.fog=new THREE.FogExp2(0x010107,0.0006);
@@ -2679,7 +2772,7 @@ function buildGalaxy(){
 
   /* --- Earth marker: our Sun's place on the Orion Spur --- */
   {
-    E.earthPos=EARTH_POS.clone();           /* sits on one of the spiral arms */
+    E.earthPos=earthPos().clone();          /* sits on one of the spiral arms */
     /* soft halo glow */
     const eTex=spriteTexture('rgba(200,235,255,1)','rgba(100,170,255,.55)');
     E.earthSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:eTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xaad8ff,opacity:.9}));
@@ -3208,6 +3301,16 @@ function startLoaderStars(canvas,reduced){
 /* scheduled timers for one loader run, so a relaunch can cancel cleanly */
 let loaderTimers=[];
 function clearLoaderTimers(){loaderTimers.forEach(clearTimeout);loaderTimers=[];}
+/* Teardown for a launch that cannot proceed (e.g. Three.js unreachable): stop
+   the animations, drop the overlay and give the page its scrollbar back. */
+let _loaderStop=null;
+function hideStarLoader(){
+  clearLoaderTimers();
+  if(_loaderStop){_loaderStop();_loaderStop=null;}
+  const sl=$('#starLoader');
+  if(sl)sl.classList.remove('show','in','out','play','complete','quick');
+  document.body.style.overflow='';
+}
 function later(fn,ms){loaderTimers.push(setTimeout(fn,ms));}
 
 /* Roster of complex, recognisable constellations. Each is a set of stars [x,y(,r)]
@@ -3468,6 +3571,7 @@ function runStarLoader(done,quick){
   const bg=startLoaderStars($('#slCanvas'),reduceMotion);
   const cst=startConstellation($('#slCstCanvas'),c,false,quick?0.55:1);
   const stopAll=()=>{bg.stop();cst.stop();};
+  _loaderStop=stopAll;                                 /* lets hideStarLoader() abort a launch */
 
   void sl.offsetWidth;                                 /* reflow so .play replays on relaunch */
   sl.classList.add('play');                            /* phase-in of the logo + subtitle + fact */
@@ -3485,7 +3589,9 @@ function runStarLoader(done,quick){
   }
 
   /* full launch: preload the galaxy, then a seamless hand-off into the explorer */
-  const preload=()=>{if(!EXP.inited){try{buildGalaxy();}catch(e){console.error('[loader] preload failed',e);}}};
+  /* Only possible once loadThree() has resolved; the hand-off below waits on
+     the same promise, so skipping here just defers the build by a beat. */
+  const preload=()=>{if(!window.THREE||EXP.inited)return;try{buildGalaxy();}catch(e){console.error('[loader] preload failed',e);}};
   later(preload,520);
   later(()=>sl.classList.add('complete'),cst.buildEnd+220); /* logo brightens once charted */
   const enterAt=cst.chartedAt+1200;
@@ -3498,13 +3604,25 @@ function runStarLoader(done,quick){
 function openExplorer(){
   if(EXP._launching)return;
   EXP._launching=true;
-  enterExplorer(true);
+  loadThree().then(()=>enterExplorer(true)).catch(()=>{
+    EXP._launching=false;
+    toast('Couldn’t load the galaxy explorer — please check your connection and try again.');
+  });
 }
 /* "Name a Star" entry: play the cinematic transition, then enter the explorer */
 function openExplorerCinematic(){
   if(EXP._launching)return;
   EXP._launching=true;
-  runStarLoader(()=>enterExplorer(true));
+  /* Kick the fetch off now: the loader animation runs for ~1.4s, which is
+     cover enough for the library on any ordinary connection. */
+  const ready=loadThree();
+  runStarLoader(()=>{
+    ready.then(()=>enterExplorer(true)).catch(()=>{
+      EXP._launching=false;
+      hideStarLoader();
+      toast('Couldn’t load the galaxy explorer — please check your connection and try again.');
+    });
+  });
 }
 function closeExplorer(instant){
   const ex=$('#explorer');
@@ -3935,9 +4053,10 @@ function loop(){
 /* Drive the cursor-gravity uniforms (cheap: a couple of vectors per frame; the
    actual per-star displacement runs on the GPU). Stars ease toward the cursor and
    spring back as the strength fades when the pointer leaves / a star is selected. */
-const _gravD=new THREE.Vector3();
+let _gravD=null;   /* scratch vector, allocated on first use (see loadThree) */
 function updateGravity(dt){
   const E=EXP,g=E.grav;if(!g)return;
+  if(!_gravD)_gravD=new THREE.Vector3();
   const active=(E.phase==='explore'&&E.pointerOver)?1:0;
   /* a single eased "field strength" drives the whole effect — no per-star state,
      so movement is uniform and free of jitter; eases in and springs back out */

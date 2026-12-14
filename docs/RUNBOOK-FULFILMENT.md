@@ -181,7 +181,7 @@ The sequence for a healthy order is:
 ```
 create_session.created → webhook.received → fulfil.start
   → cert.rendered (×N) → cert.batch_done → email.sent
-  → owner_email.sent → fulfil.done → webhook.fulfilled
+  → owner_email.sent → review_email.scheduled → fulfil.done → webhook.fulfilled
 ```
 
 Where it stops tells you what broke:
@@ -195,6 +195,20 @@ Where it stops tells you what broke:
 | `email.failed` | Resend rejected the send. The webhook returns 500 so the retry re-sends via `repairEmail`. |
 | `fulfil.snapshot_persist_failed` | The store answered and refused the write (rotated token, oversized value) — the portal and download links would be dead, so this is reported as a failure and retried. |
 | `kv.unreachable` → `fulfil.degraded` | The store is gone, not refusing. See §1a. `delivered:true` means the customer has their certificates and the webhook deliberately returned 200; `delivered:false` means it returned 500 so Stripe retries. |
+| `review_email.failed` / `review_email.skipped` | The review request was not scheduled. **Not** a delivery failure — the order is complete and the webhook still 200s. `skipped` with `reason:"receipt_not_delivered"` is correct behaviour, not a bug. |
+
+### The review request
+
+Thirty minutes after a delivered order, the customer is emailed a link to
+`/review/:id?token=…`. Nothing here runs that send: `scheduleReviewRequest()`
+hands Resend a `scheduledAt` during fulfilment and Resend holds the message, so
+there is no cron, no queue and no second invocation that can die. To check one,
+search the logs for `review_email.scheduled` and look up its `providerId` in the
+Resend dashboard, where a scheduled send can also be cancelled.
+
+Submitted reviews are emailed to `OWNER_EMAIL` (`review.received` in the logs)
+and stored at `astralis:review:<orderId>`. Set `REVIEW_EMAILS=off` to stop
+asking without a code change.
 
 ## Invariants — do not "fix" these back
 
@@ -227,6 +241,13 @@ Where it stops tells you what broke:
   memory, and do not drop the `isVerified()` call to save a round trip — the
   check costs one KV read and is the only thing standing between an unverified
   address and a charge.
+- **The review request can never fail an order.** It runs last, only when the
+  receipt actually went out, and reports a status instead of throwing. Making it
+  fatal would turn a delivered order into a webhook 500, and Stripe would then
+  re-send the receipt every few hours for three days.
+- **The free star in a promo order still has to be printed and posted.** It is a
+  real Premium/Ultimate order that was charged nothing; the owner copy tags it
+  `FREE` rather than leaving it off the list.
 - **The verified marker is read, not consumed.** A customer who bounces off the
   Stripe page and retries must be able to pay without verifying again; the
   30-minute TTL is what bounds the permission.

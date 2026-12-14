@@ -13,6 +13,34 @@
 import { getPage, PAGE_SLUGS, SITE_PAGES } from './site-pages.js';
 import { SITE_URL } from './site-url.js';
 
+/**
+ * Inline JSON-LD. `<` is escaped because a literal "</script>" inside the
+ * serialised data would close the tag early — these payloads are all
+ * first-party, but the escape makes that structurally impossible.
+ */
+export const JsonLd = ({ data }) => (
+  <script
+    type="application/ld+json"
+    dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
+  />
+);
+
+/**
+ * BreadcrumbList from a [name, path] trail. Google renders these as the
+ * breadcrumb line in search results, which is why the occasion pages sit under
+ * /occasions rather than at the root.
+ */
+export const breadcrumbs = (trail) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map(([name, path], i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name,
+    item: `${SITE_URL}${path}`,
+  })),
+});
+
 /** Page <title> and canonical/OG metadata for one slug. Used by each route. */
 export function pageMetadata(slug) {
   const p = getPage(slug);
@@ -131,6 +159,7 @@ export default function SitePage({ slug, children }) {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: PAGE_CSS }} />
+      <JsonLd data={breadcrumbs([['Home', '/'], [p.title, `/${slug}`]])} />
       <div className="sub-head">
         <Wordmark />
         <a className="chip" href="/">✕ &nbsp;Back to site</a>

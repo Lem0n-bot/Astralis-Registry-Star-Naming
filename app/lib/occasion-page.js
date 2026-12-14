@@ -13,7 +13,7 @@
  */
 import { OCCASIONS, OCCASION_SLUGS, getOccasion } from './occasions.js';
 import { PAGE_SLUGS, SITE_PAGES } from './site-pages.js';
-import { PAGE_CSS } from './site-page.js';
+import { PAGE_CSS, JsonLd, breadcrumbs } from './site-page.js';
 import { SITE_URL } from './site-url.js';
 
 /** Canonical/OG metadata for one occasion page. */
@@ -134,6 +134,13 @@ export default function OccasionPage({ slug }) {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: PAGE_CSS + EXTRA_CSS }} />
+      <JsonLd
+        data={breadcrumbs([
+          ['Home', '/'],
+          ['Occasions', '/occasions'],
+          [o.navLabel, `/occasions/${slug}`],
+        ])}
+      />
       <div className="sub-head">
         <Wordmark />
         <a className="chip" href="/occasions">All occasions</a>
@@ -177,6 +184,7 @@ export function OccasionsHub() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: PAGE_CSS + EXTRA_CSS }} />
+      <JsonLd data={breadcrumbs([['Home', '/'], ['Occasions', '/occasions']])} />
       <div className="sub-head">
         <Wordmark />
         <a className="chip" href="/">✕ &nbsp;Back to site</a>
