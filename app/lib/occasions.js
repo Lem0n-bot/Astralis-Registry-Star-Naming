@@ -48,7 +48,7 @@ export const OCCASIONS = {
     title: 'Name a Star for a Birthday',
     metaTitle: 'Name a Star for a Birthday · Astralis',
     lede: 'For the person who says they do not want anything, and means it. A star costs them nothing to keep and takes up no space at all.',
-    description: 'Name a star as a birthday gift in Australia. Personalised certificate with celestial coordinates, delivered by email in minutes. From $39 AUD.',
+    description: 'Name a star as a birthday gift in Australia. Personalised certificate with celestial coordinates, delivered by email in minutes. From $29 AUD.',
     body: `
 <p>There is a particular kind of person who is impossible to buy for. They already own the things they want, they do not need another candle or another bottle, and if you ask what they would like, they say "honestly, nothing." A named star is a good answer to that problem, because it is not an object competing for shelf space. It is a certificate, a set of coordinates, and the small pleasure of being able to point upward and say <em>that one is mine</em>.</p>
 
@@ -58,7 +58,7 @@ export const OCCASIONS = {
 
 <h2>Milestone birthdays</h2>
 <p>For a milestone — an eighteenth, twenty-first, thirtieth, fiftieth, sixtieth — the occasion line on the certificate does a lot of work. "On your 50th birthday" dates the gift permanently, so years later the certificate still says exactly which birthday it marked. For a significant one, the framed <b>Ultimate Gift</b> package at $139 AUD suits the weight of the occasion better than a digital file; it is the version people put on a wall rather than in a drawer.</p>
-<p>For a thoughtful gift that does not need to be an event in itself, the <b>Standard</b> package at $39 AUD covers it: the full personalised certificate and star map as high-resolution PDFs, with the registry entry and coordinates exactly the same as the printed versions.</p>
+<p>For a thoughtful gift that does not need to be an event in itself, the <b>Standard</b> package at $29 AUD covers it: the full personalised certificate and star map as high-resolution PDFs, with the registry entry and coordinates exactly the same as the printed versions.</p>
 
 <h2>If you have left it late</h2>
 <p>This is the practical reason people choose a star for a birthday. Digital certificates arrive by email within minutes of ordering, so a gift bought at nine in the evening is a real gift by ten past. There is nothing to ship and nothing to arrive late. You can order on the morning of the birthday and still hand over something personal and finished.</p>
@@ -87,7 +87,7 @@ export const OCCASIONS = {
     title: 'Name a Star for an Anniversary',
     metaTitle: 'Name a Star for an Anniversary · Astralis',
     lede: 'Anniversaries reward specificity. A star fixes one date, one name and one point in the sky, and leaves them there.',
-    description: 'Name a star for a wedding or relationship anniversary. Personalised certificate with the date and coordinates, digital from $39 AUD or framed from $139 AUD.',
+    description: 'Name a star for a wedding or relationship anniversary. Personalised certificate with the date and coordinates, digital from $29 AUD or framed from $139 AUD.',
     body: `
 <p>The difficulty with anniversary gifts is that you have to keep finding new ones. The first few are easy and the tenth is a scramble. A star dedication works because it is not competing with what you gave last year — it marks a date rather than filling a category, and no one has ever received two.</p>
 
@@ -100,7 +100,7 @@ export const OCCASIONS = {
 
 <h2>Which package</h2>
 <p>Anniversary gifts are usually handed over in person, which tilts the decision toward something physical. The <b>Premium</b> package at $79 AUD — printed certificate, luxury presentation folder and personalised star map — is the practical middle: substantial enough to give, without the ceremony of a frame. For a tenth, twenty-fifth or fiftieth, the <b>Ultimate Gift</b> package at $139 AUD arrives framed in a luxury gift box, ready to hang.</p>
-<p>If you are separated by distance for the anniversary itself, the <b>Standard</b> digital package at $39 AUD arrives by email in minutes and can be opened together over a call.</p>
+<p>If you are separated by distance for the anniversary itself, the <b>Standard</b> digital package at $29 AUD arrives by email in minutes and can be opened together over a call.</p>
 
 <h2>What to write</h2>
 <p>Anniversary messages age well when they are concrete rather than romantic in the abstract:</p>
@@ -128,7 +128,7 @@ export const OCCASIONS = {
     title: 'Name a Star as a Wedding Gift',
     metaTitle: 'Name a Star as a Wedding Gift · Astralis',
     lede: 'A wedding gift that is not on the registry, does not need storing, and cannot be received twice.',
-    description: 'Name a star as a wedding gift in Australia, or for the couple to mark their own wedding date. Personalised certificate from $39 AUD, framed from $139 AUD.',
+    description: 'Name a star as a wedding gift in Australia, or for the couple to mark their own wedding date. Personalised certificate from $29 AUD, framed from $139 AUD.',
     body: `
 <p>Wedding gifts have a coordination problem. The registry solves the duplication, but it also means most of what a couple receives is homewares they chose themselves. A named star sits outside that entirely: it cannot be bought twice, it does not need to be stored, and it does not have to match anything.</p>
 
@@ -137,7 +137,7 @@ export const OCCASIONS = {
 <p>Group gifts work well here too. Several guests going in together on the framed <b>Ultimate Gift</b> package at $139 AUD produces something more memorable than the same money spread across three separate presents.</p>
 
 <h2>From the couple, to each other</h2>
-<p>Couples also name stars for themselves — one star for the marriage, dated to the wedding day, or two neighbouring stars named for each of them. If you are doing this before the day, the digital <b>Standard</b> package at $39 AUD means the certificate exists in time to be read aloud, printed for a table, or tucked into a speech.</p>
+<p>Couples also name stars for themselves — one star for the marriage, dated to the wedding day, or two neighbouring stars named for each of them. If you are doing this before the day, the digital <b>Standard</b> package at $29 AUD means the certificate exists in time to be read aloud, printed for a table, or tucked into a speech.</p>
 
 <h2>At the wedding itself</h2>
 <p>A few practical uses people find for the certificate on the day:</p>
@@ -173,7 +173,7 @@ export const OCCASIONS = {
     title: "Name a Star for Valentine's Day",
     metaTitle: "Name a Star for Valentine's Day · Astralis",
     lede: 'Flowers last a week. This is the same gesture with a longer shelf life, and it can be bought on the night.',
-    description: "Name a star for Valentine's Day in Australia. Personalised certificate with coordinates, delivered by email in minutes from $39 AUD, or printed and framed.",
+    description: "Name a star for Valentine's Day in Australia. Personalised certificate with coordinates, delivered by email in minutes from $29 AUD, or printed and framed.",
     body: `
 <p>Valentine's Day has a structural problem: almost everything bought for it is perishable. Flowers are dead inside a week, chocolate inside a day, and the restaurant is a memory by the weekend. A named star is the same romantic gesture with none of that — a certificate, a set of coordinates, and something still there next February.</p>
 
@@ -185,7 +185,7 @@ export const OCCASIONS = {
 <p>A star is one of the few gifts that genuinely suits a long-distance relationship, because the thing itself is in the sky rather than in a parcel. Both of you can find the same coordinates from different hemispheres. The certificate arrives by email wherever they are, which sidesteps international shipping entirely — worth noting, since we ship printed packages within Australia only.</p>
 
 <h2>Which package</h2>
-<p>For Valentine's Day specifically, the <b>Standard</b> package at $39 AUD does most of what people want: the personalised certificate and star map as high-resolution PDFs, with the same registry entry and coordinates as every other package. The step up to <b>Premium</b> at $79 AUD is worth it if you want something to put in their hands over dinner rather than on a screen.</p>
+<p>For Valentine's Day specifically, the <b>Standard</b> package at $29 AUD does most of what people want: the personalised certificate and star map as high-resolution PDFs, with the same registry entry and coordinates as every other package. The step up to <b>Premium</b> at $79 AUD is worth it if you want something to put in their hands over dinner rather than on a screen.</p>
 
 <h2>What to write</h2>
 <p>The message field is where this gift either lands or does not. Specific beats poetic:</p>
@@ -201,8 +201,8 @@ export const OCCASIONS = {
 <p>One variation worth considering: do not choose the star in advance. Order the dedication, then open the explorer together and let them pick their own from the available stars. The naming is the gift; who points at the screen is up to you.</p>
 
 <h2>Is it too much for a new relationship?</h2>
-<p>A fair question, and the answer is mostly in the price tier rather than the gift itself. The digital certificate at $39 AUD sits in the same bracket as a decent bunch of flowers or half a dinner — it reads as thoughtful rather than heavy, which is usually the right note a few months in.</p>
-<p>The framed $139 AUD version is a statement and will be received as one. If you are unsure, the wording matters more than the amount: a light, specific message on the $39 certificate lands better than a solemn one on the framed edition. You can read the whole thing back in the live preview before you commit to either.</p>
+<p>A fair question, and the answer is mostly in the price tier rather than the gift itself. The digital certificate at $29 AUD sits in the same bracket as a decent bunch of flowers — it reads as thoughtful rather than heavy, which is usually the right note a few months in.</p>
+<p>The framed $139 AUD version is a statement and will be received as one. If you are unsure, the wording matters more than the amount: a light, specific message on the $29 certificate lands better than a solemn one on the framed edition. You can read the whole thing back in the live preview before you commit to either.</p>
 `,
   },
 
@@ -214,7 +214,7 @@ export const OCCASIONS = {
     title: "Name a Star for Mother's Day",
     metaTitle: "Name a Star for Mother's Day · Astralis",
     lede: 'For the mother who insists she does not want anything, and will still read the certificate twice.',
-    description: "Name a star for Mother's Day in Australia — the second Sunday in May. Personalised certificate from $39 AUD digital, or printed and framed from $79 AUD.",
+    description: "Name a star for Mother's Day in Australia — the second Sunday in May. Personalised certificate from $29 AUD digital, or printed and framed from $79 AUD.",
     body: `
 <p>In Australia, Mother's Day falls on the second Sunday in May. It is also the gift occasion with the highest concentration of people saying "please do not make a fuss" and then quietly keeping whatever they are given. A named star suits that exactly: it is not extravagant, it does not need dusting, and the certificate tends to end up somewhere visible.</p>
 
@@ -223,7 +223,7 @@ export const OCCASIONS = {
 
 <h2>From several children at once</h2>
 <p>This is where the gift is at its most practical. Siblings who would otherwise arrive with three separate presents can put the same money toward one <b>Ultimate Gift</b> package at $139 AUD — framed certificate, luxury gift box, exclusive star map — and sign the dedication from all of them. One star, one certificate, every name on it. It also solves the perennial problem of the sibling who forgot.</p>
-<p>For a single gift, the <b>Premium</b> package at $79 AUD gives a printed certificate and luxury folder she can actually hold on the day, and the <b>Standard</b> digital package at $39 AUD is the full certificate and star map by email, which is the right choice if you are far away or ordering late.</p>
+<p>For a single gift, the <b>Premium</b> package at $79 AUD gives a printed certificate and luxury folder she can actually hold on the day, and the <b>Standard</b> digital package at $29 AUD is the full certificate and star map by email, which is the right choice if you are far away or ordering late.</p>
 
 <h2>For grandmothers</h2>
 <p>A star named by grandchildren works slightly differently: the dedication can carry all the grandchildren's names, and the occasion line can mark the year rather than a single event. It becomes a record of the family at a particular moment, which is a quieter and better gift than it sounds.</p>
@@ -253,7 +253,7 @@ export const OCCASIONS = {
     title: "Name a Star for Father's Day",
     metaTitle: "Name a Star for Father's Day · Astralis",
     lede: 'Australian Father's Day is the first Sunday in September — not June. A star is a decent answer to the man who already has every tool he needs.',
-    description: "Name a star for Father's Day in Australia — the first Sunday in September. Personalised certificate from $39 AUD, or printed and framed from $79 AUD.",
+    description: "Name a star for Father's Day in Australia — the first Sunday in September. Personalised certificate from $29 AUD, or printed and framed from $79 AUD.",
     body: `
 <p>Worth stating plainly, because half the internet gets it wrong: <b>Father's Day in Australia is the first Sunday in September</b>, not the third Sunday in June. If you have been reading gift guides written for the northern hemisphere, you have the wrong date and roughly three extra months.</p>
 
@@ -263,7 +263,7 @@ export const OCCASIONS = {
 
 <h2>Which package</h2>
 <p>For a gift being handed over on the day, the <b>Premium</b> package at $79 AUD — printed certificate, luxury presentation folder, personalised star map — is the one that feels like a real present. The star map is the part worth paying for here — it is the piece that suits a shed wall or the space above a desk.</p>
-<p>The framed <b>Ultimate Gift</b> package at $139 AUD suits a milestone — a sixtieth, a retirement, a first Father's Day — and arrives ready to hang. The digital <b>Standard</b> package at $39 AUD is $39 and instant, which is the correct choice if it is already Saturday night.</p>
+<p>The framed <b>Ultimate Gift</b> package at $139 AUD suits a milestone — a sixtieth, a retirement, a first Father's Day — and arrives ready to hang. The digital <b>Standard</b> package at $29 AUD is instant, which is the correct choice if it is already Saturday night.</p>
 
 <h2>For a first Father's Day</h2>
 <p>A star named for the child, dedicated to the father, with the baby's birth date as the occasion, is a neater gift than it first appears: it marks both of them on one certificate. These are often given by the other parent on behalf of a baby too young to have opinions, which is the only time you can choose the message entirely yourself.</p>
@@ -294,7 +294,7 @@ export const OCCASIONS = {
     title: 'Name a Star for a New Baby',
     metaTitle: 'Name a Star for a New Baby · Astralis',
     lede: 'A newborn gift that is not clothing they will outgrow in eleven weeks, and that is actually for them rather than for the parents.',
-    description: 'Name a star for a new baby, christening or naming day in Australia. Personalised certificate with the birth date and coordinates, from $39 AUD.',
+    description: 'Name a star for a new baby, christening or naming day in Australia. Personalised certificate with the birth date and coordinates, from $29 AUD.',
     body: `
 <p>New parents receive an enormous volume of things, most of which are either immediately useful and soon outgrown, or beautiful and quietly resented for taking up space. A named star is in neither pile. It is a certificate bearing the child's name and birth date, and it is one of the few newborn gifts that is genuinely for the child rather than for the parents managing the child.</p>
 
@@ -304,7 +304,7 @@ export const OCCASIONS = {
 
 <h2>A gift that waits</h2>
 <p>The useful property of this gift is that it is worth more later than it is now. A newborn cannot appreciate it; a nine-year-old obsessed with space absolutely can, and a twenty-five-year-old moving into their first place has something to put on a wall. The framed <b>Ultimate Gift</b> package at $139 AUD is designed for exactly that — it goes up in the nursery and stays with them.</p>
-<p>The <b>Premium</b> package at $79 AUD, with its printed certificate, luxury folder and personalised star map, is the version that suits a baby shower or a hospital visit. The digital <b>Standard</b> package at $39 AUD arrives by email within minutes, which matters when the baby has arrived earlier than anyone planned.</p>
+<p>The <b>Premium</b> package at $79 AUD, with its printed certificate, luxury folder and personalised star map, is the version that suits a baby shower or a hospital visit. The digital <b>Standard</b> package at $29 AUD arrives by email within minutes, which matters when the baby has arrived earlier than anyone planned.</p>
 
 <h2>Christenings, naming days and first birthdays</h2>
 <p>The same gift works for a christening, baptism, naming day or first birthday — the occasion line simply changes. For a naming day in particular, a star named on the same date as the child makes a neat parallel, and the certificate can be displayed at the gathering.</p>
@@ -330,7 +330,7 @@ export const OCCASIONS = {
     title: 'Name a Star in Memory of Someone',
     metaTitle: 'Name a Star in Memory of Someone · Astralis',
     lede: 'A quiet, permanent way to mark a person — and an honest account of what it is and is not, which matters more here than anywhere else on this site.',
-    description: 'Name a star in memory of someone in Australia. A personalised memorial certificate with coordinates, from $39 AUD digital or $139 AUD framed.',
+    description: 'Name a star in memory of someone in Australia. A personalised memorial certificate with coordinates, from $29 AUD digital or $139 AUD framed.',
     body: `
 <p>The appeal of a memorial dedication is straightforward: grief wants somewhere to go, and a star is somewhere to look. A named star gives a family a fixed point — a name, a set of coordinates, a certificate — and something to do on a clear night that is neither a graveside nor a photograph.</p>
 
@@ -339,7 +339,7 @@ export const OCCASIONS = {
 <p>What you are buying is a beautifully made keepsake and a permanent record in our registry, bearing the name of someone you loved. We think that is worth having. We would rather you decide that knowing exactly what it is.</p>
 
 <h2>For a family, not one person</h2>
-<p>A memorial is usually shared among a family, and that is worth planning for. The digital <b>Standard</b> package at $39 AUD can be forwarded to everyone — siblings, children, grandchildren — so the whole family holds the same certificate and the same coordinates. One approach is the digital package for everyone, plus a single framed <b>Ultimate Gift</b> package at $139 AUD for the person whose wall it will hang on.</p>
+<p>A memorial is usually shared among a family, and that is worth planning for. The digital <b>Standard</b> package at $29 AUD can be forwarded to everyone — siblings, children, grandchildren — so the whole family holds the same certificate and the same coordinates. One approach is the digital package for everyone, plus a single framed <b>Ultimate Gift</b> package at $139 AUD for the person whose wall it will hang on.</p>
 <p>The <b>Premium</b> package at $79 AUD, printed and presented in a luxury folder, is the one to choose for a surviving parent or partner.</p>
 
 <h2>Choosing a date</h2>

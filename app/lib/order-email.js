@@ -90,7 +90,7 @@ function certCard(c) {
   </td></tr>`;
 }
 
-// Standard ($39) is digital-only; Premium ($79) and Ultimate ($139) are printed
+// Standard ($29) is digital-only; Premium ($79) and Ultimate ($139) are printed
 // and posted (Ultimate is framed + gift-boxed + priority).
 const PHYSICAL_PKGS = new Set(['premium', 'ultimate']);
 

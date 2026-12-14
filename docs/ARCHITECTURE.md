@@ -246,7 +246,7 @@ retry still happens. On first run it:
    if email later fails);
 4. sends the **customer confirmation** (all PDFs attached) with retry; and
 5. sends the **owner notification** — a separate internal email whose subject +
-   banner state the fulfilment action: digital‑only ($39, nothing to post),
+   banner state the fulfilment action: digital‑only ($29, nothing to post),
    print & ship ($79), or priority/framed ($139). Mixed carts resolve to the
    most involved action; each item is tagged individually.
 

@@ -652,7 +652,7 @@ async function sendOwnerNotification(snap, certs = []) {
           from: ENV.RESEND_FROM,
           to: ENV.ORDER_NOTIFY_EMAIL,
           replyTo: snap.email,
-          // subject leads with the fulfilment action so digital ($39) vs ship
+          // subject leads with the fulfilment action so digital ($29) vs ship
           // ($79) vs priority ($139) orders are obvious in the inbox.
           subject: `${orderFulfilment(snap).subject} · ${snap.orderNo} · ${shipTo}`,
           html: fulfillmentNotificationHtml(snap, {

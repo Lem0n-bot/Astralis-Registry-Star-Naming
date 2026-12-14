@@ -59,8 +59,8 @@
 <meta name="theme-color" content="#080A18">
 <!-- Canonical + social cards. The canonical host must match CANONICAL_HOST in
      middleware.js and the redirect in next.config.mjs; change all three together.
-     TODO: og:image is the 1024x1024 logo. A purpose-built 1200x630 card would
-     render better in link previews. -->
+     og:image is rendered at request time by app/og.png/route.js (no binary asset
+     in the repo). If that route ever fails, fall back to /logo.png here. -->
 <link rel="canonical" href="https://astralisregistry.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Astralis">
@@ -68,41 +68,42 @@
 <meta property="og:url" content="https://astralisregistry.com/">
 <meta property="og:title" content="Astralis | Name a Star for Someone Special">
 <meta property="og:description" content="Name a star as a timeless symbolic gift. Personalised certificate, celestial coordinates and a luxury keepsake package. Instant digital delivery available.">
-<meta property="og:image" content="https://astralisregistry.com/logo.png">
-<meta property="og:image:width" content="1024">
-<meta property="og:image:height" content="1024">
-<meta property="og:image:alt" content="The Astralis celestial registry emblem">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://astralisregistry.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Astralis — name a star for someone special">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Astralis | Name a Star for Someone Special">
 <meta name="twitter:description" content="Name a star as a timeless symbolic gift. Personalised certificate, celestial coordinates and a luxury keepsake package.">
-<meta name="twitter:image" content="https://astralisregistry.com/logo.png">
-<!-- Structured data. Prices MUST match app/lib/catalog.js PACKAGES (3900 / 7900 /
-     13900 cents). There is deliberately NO aggregateRating or review markup: the
-     4.9 rating and "10,000+ customers" in the hero are not real figures, and
-     publishing them here would be a Google spam-policy violation and misleading
-     conduct under the ACL. Add rating markup only when it can be computed from
-     real reviews via /api/stats. -->
+<meta name="twitter:image" content="https://astralisregistry.com/og.png">
+<!-- Structured data. Prices MUST match app/lib/catalog.js PACKAGES (2900 / 7900 /
+     13900 cents). There is deliberately NO aggregateRating or review markup.
+     The invented figures this used to warn about (a 4.9 rating, "10,000+
+     customers", a testimonial carousel) have since been removed from the page
+     rather than published here: rating markup without real reviews behind it is
+     a Google spam-policy violation and misleading conduct under the ACL. Add it
+     only when it can be computed from real reviews via /api/stats. -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Product",
   "name": "Astralis Star Naming Gift Package",
   "url": "https://astralisregistry.com/",
-  "image": ["https://astralisregistry.com/logo.png"],
+  "image": ["https://astralisregistry.com/logo.png", "https://astralisregistry.com/og.png"],
   "description": "Symbolic star naming as a gift: choose a star in an interactive registry, name it, and receive a personalised certificate bearing the name, registry ID and celestial coordinates. Digital delivery in minutes; printed and framed packages shipped across Australia.",
   "brand": { "@type": "Brand", "name": "Astralis" },
   "category": "Gifts & Keepsakes",
   "offers": {
     "@type": "AggregateOffer",
     "priceCurrency": "AUD",
-    "lowPrice": "39.00",
+    "lowPrice": "29.00",
     "highPrice": "139.00",
     "offerCount": 3,
     "availability": "https://schema.org/InStock",
     "url": "https://astralisregistry.com/#packages",
     "areaServed": { "@type": "Country", "name": "Australia" },
     "offers": [
-      { "@type": "Offer", "name": "Standard Package", "price": "39.00", "priceCurrency": "AUD", "availability": "https://schema.org/InStock", "description": "Digital certificate and star map, delivered instantly as high-resolution PDFs." },
+      { "@type": "Offer", "name": "Standard Package", "price": "29.00", "priceCurrency": "AUD", "availability": "https://schema.org/InStock", "description": "Digital certificate and star map, delivered instantly as high-resolution PDFs." },
       { "@type": "Offer", "name": "Premium Package", "price": "79.00", "priceCurrency": "AUD", "availability": "https://schema.org/InStock", "description": "Printed certificate, luxury presentation folder and personalised star map." },
       { "@type": "Offer", "name": "Ultimate Gift Package", "price": "139.00", "priceCurrency": "AUD", "availability": "https://schema.org/InStock", "description": "Framed certificate, luxury gift box, exclusive star map and priority processing." }
     ]
@@ -132,7 +133,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Three.js is fetched on demand (see loadThree), so warm the connection early. -->
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@300;400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600&display=swap" rel="stylesheet">
 <!-- Publishes the GA4 Measurement ID from server env as window.__GA4_ID__ (empty
      when unset). Deferred so it never blocks first paint; analytics itself loads
      only after cookie consent. -->
@@ -154,6 +155,10 @@
   --glass-brd:rgba(255,255,255,.09);
   --display:'Cormorant Garamond',Didot,'Bodoni MT','Playfair Display',Georgia,serif;
   --body:'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  /* countdown digits only. Cormorant Garamond defaults to old-style figures,
+     which sit at uneven heights; Bodoni Moda + lining/tabular numerals keeps
+     every digit the same width so the flip cards never resize. */
+  --num:'Bodoni Moda',Didot,Georgia,'Times New Roman',serif;
   --r:18px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -214,7 +219,6 @@ nav.scrolled{background:rgba(5,7,15,.78);backdrop-filter:blur(18px);-webkit-back
 .hero .sub{margin-bottom:2.2rem}
 .hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2.4rem}
 .trustline{display:flex;flex-wrap:wrap;gap:1.4rem;color:var(--mute);font-size:.82rem;align-items:center}
-.trustline .stars{color:var(--gold);letter-spacing:.15em}
 .trustline span{display:flex;align-items:center;gap:.45rem}
 .trustline svg{width:15px;height:15px;color:var(--gold)}
 .hero-stats{display:flex;gap:2.4rem;margin-top:2.6rem;padding-top:1.8rem;border-top:1px solid rgba(255,255,255,.08)}
@@ -543,23 +547,6 @@ button.chip:hover{border-color:var(--gold);color:var(--star)}
 @media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.step::after{display:none}}
 @media(max-width:560px){.steps{grid-template-columns:1fr}}
 
-/* ============ SOCIAL PROOF ============ */
-.proof{background:linear-gradient(180deg,var(--ink),#0B0F26 50%,var(--ink))}
-/* review marquee: a continuous, draggable, infinite horizontal carousel */
-.reviews-vp{overflow:hidden;cursor:grab;touch-action:pan-y;padding:10px 0;margin-top:3.2rem;
-  -webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
-  mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.reviews-vp.drag{cursor:grabbing}
-.reviews-track{display:flex;gap:1.3rem;width:max-content;will-change:transform}
-.review{flex:0 0 min(80vw,340px);background:var(--glass);border:1px solid var(--glass-brd);border-radius:var(--r);padding:1.7rem;backdrop-filter:blur(12px);transition:transform .4s,border-color .4s}
-.review:hover{transform:translateY(-6px);border-color:rgba(217,185,108,.35)}
-.review .stars{color:var(--gold);letter-spacing:.18em;font-size:.82rem;margin-bottom:.8rem}
-.review p{font-size:.9rem;color:#cfd4e8;font-style:italic;font-family:var(--display);font-size:1.05rem}
-.review .who{display:flex;align-items:center;gap:.8rem;margin-top:1.2rem}
-.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:600;color:#1a1405;background:linear-gradient(135deg,var(--gold-bright),var(--gold))}
-.who .nm{font-size:.84rem;color:var(--star)}
-.who .oc{font-size:.7rem;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
-@media(max-width:900px){.review{flex-basis:min(86vw,320px)}}
 
 /* ============ OCCASIONS ============ */
 .occ-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;margin-top:3rem}
@@ -590,10 +577,99 @@ button.chip:hover{border-color:var(--gold);color:var(--star)}
 .promo::before{content:'';position:absolute;inset:0;background:radial-gradient(500px 240px at 85% 20%,rgba(217,185,108,.14),transparent 70%);pointer-events:none}
 .promo h3{font-size:1.9rem}
 .promo .p-sub{color:var(--mute);font-size:.92rem;margin-top:.4rem}
-.timer{display:flex;gap:.8rem}
-.t-cell{background:rgba(5,7,15,.6);border:1px solid var(--glass-brd);border-radius:14px;padding:.8rem 1rem;text-align:center;min-width:72px;backdrop-filter:blur(8px)}
-.t-cell .tn{font-family:var(--display);font-size:1.7rem;color:var(--gold-bright)}
-.t-cell .tl{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+/* split-flap countdown: one card per digit. Each card is four stacked halves —
+   two static (the resting digit) and two animated (the old top folding down,
+   the new bottom swinging up), which is how a real flap clock reads. Card
+   metrics are clamps so four groups fit a 375px screen without overflow. */
+.timer{display:flex;gap:.55rem;
+  --fw:clamp(22px,6.2vw,40px);--fh:clamp(36px,9.4vw,56px);--fs:clamp(.95rem,3.1vw,1.7rem)}
+.t-cell{flex:none;background:rgba(5,7,15,.6);border:1px solid var(--glass-brd);border-radius:14px;padding:.7rem .6rem .6rem;text-align:center;backdrop-filter:blur(8px)}
+.flips{display:flex;gap:3px;justify-content:center}
+.flip{flex:none;position:relative;width:var(--fw);height:var(--fh);
+  perspective:calc(var(--fh) * 3);   /* proportional, so the 3D reads at every clamped size */
+  border-radius:6px;background:rgba(4,6,14,.92);
+  /* font-style:normal is load-bearing: these panels were <i> elements, whose UA
+     style is italic, and nothing in this sheet resets it. */
+  font-family:var(--num);font-style:normal;
+  font-variant-numeric:lining-nums tabular-nums;font-size:var(--fs);font-weight:600;color:var(--gold-bright)}
+/* each half clips a full-height glyph, so one numeral reads across the split */
+.flip .fc{position:absolute;left:0;width:100%;height:50%;overflow:hidden;display:flex;
+  justify-content:center;backface-visibility:hidden;background:inherit}
+.fc-top,.fc-fold{top:0;border-radius:6px 6px 0 0;border-bottom:1px solid rgba(0,0,0,.6)}
+.fc-bot,.fc-unfold{bottom:0;border-radius:0 0 6px 6px;border-top:1px solid rgba(255,255,255,.05)}
+.fc span{display:block;width:100%;height:var(--fh);line-height:var(--fh);text-align:center}
+.fc-bot span,.fc-unfold span{transform:translateY(-50%)}
+/* the resting lower half darkens as the top folds down onto it, then is taken
+   over by .fc-unfold — the shading is what sells a real flap */
+.fc-bot::after{content:'';position:absolute;inset:0;background:#02030a;opacity:0;pointer-events:none}
+.flip.go .fc-bot::after{animation:flipShade .6s ease-in-out}
+/* The two animated halves are hidden at rest. These selectors MUST outrank
+   `.flip .fc{display:flex}` above (0,2,0) — a bare `.fc-fold{display:none}` is
+   only (0,1,0), loses, and leaves the fold/unfold panels permanently stacked
+   over the real digits at z-index 2 showing their initial markup value. */
+.flip .fc.fc-fold,.flip .fc.fc-unfold{display:none;z-index:2}
+.flip.go .fc.fc-fold{display:flex;transform-origin:bottom;animation:flipFold .3s ease-in forwards}
+.flip.go .fc.fc-unfold{display:flex;transform-origin:top;animation:flipUnfold .3s ease-out .3s backwards}
+/* 0.3s down + 0.3s up = 0.6s. The shadow grows as the half falls away. */
+@keyframes flipFold{
+  from{transform:rotateX(0);box-shadow:0 0 0 rgba(0,0,0,0)}
+  to{transform:rotateX(-90deg);box-shadow:0 .55em 1em rgba(0,0,0,.55)}}
+@keyframes flipUnfold{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
+@keyframes flipShade{0%{opacity:0}50%{opacity:.42}100%{opacity:0}}
+/* hundredths: two slot-machine reels. Each is a 0-9 strip plus a duplicate 0,
+   inside a window exactly one digit tall with overflow hidden.
+   The strip ASCENDS 0->9 on purpose: counting down means translateY increases,
+   so the strip travels downward and each lower digit descends into the window
+   from the top. A 9->0 strip would make them arrive from the bottom. */
+.reel{flex:none;position:relative;overflow:hidden;
+  /* identical geometry to .flip, so the reels sit beside the flip cards on the
+     same grid. --cell is the window height rounded to whole pixels by JS; --fh
+     is a clamp() and resolves to fractions, which blurs the glyphs and lets the
+     two strips drift out of register. No border-top: with box-sizing:border-box
+     it would shrink the content box below the cell height and push the strip
+     down a pixel, which is what knocked these out of line with the flip cards. */
+  width:var(--fw);height:var(--cell,var(--fh));border-radius:6px;
+  background:rgba(4,6,14,.92);
+  font-family:var(--num);font-style:normal;
+  font-variant-numeric:lining-nums tabular-nums;
+  font-size:var(--fs);font-weight:600;color:var(--gold-bright);
+  /* Fade at the window edges so the digits read as rolling behind glass. This
+     belongs on the window, not the strip — on the strip it would travel with it. */
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 82%,transparent 100%);
+          mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 82%,transparent 100%)}
+.rs{will-change:transform}
+/* Cell height === window height, with a matching line-height, so exactly one
+   digit fills the window and sits on the same optical centre as a flip card
+   digit (.fc span uses the same height/line-height pairing). */
+.reel .d{display:block;height:var(--cell,var(--fh));line-height:var(--cell,var(--fh));text-align:center}
+/* The tenths reel settles with a short ease-out; the y2>1 control point is the
+   overshoot bounce. The hundredths reel is driven every frame, so no transition. */
+.rs.step{transition:transform .085s cubic-bezier(.2,1.5,.4,1)}
+.t-cell .tl{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-top:.5rem}
+/* .t-cell sizes to its widest child, and MILLISECONDS is far wider than two
+   cards — without this the label, not the reels, would set the cell width. */
+.ms-cell .tl{font-size:.52rem;letter-spacing:.08em}
+/* Width budgets, measured against .promo's own padding (2rem to 900px, 3rem above):
+     <560px  four groups only       — 255px of 274px at 375px
+     560-720 five groups, compact   — 350px of 440px at 560px
+     >720px  five groups, full size — 556px of 585px at 721px
+   Five groups cannot fit a phone, so the group is hidden below 560px — the
+   MILLISECONDS label needs more room than two reels alone would. These figures
+   count the cards; the uppercase labels can be wider than the cards they sit
+   under (SECONDS already is), so treat the spare as approximate. */
+@media(max-width:559px){.ms-cell{display:none}}
+@media(min-width:560px) and (max-width:720px){
+  .timer{gap:.25rem;--fw:24px;--fh:38px;--fs:1rem}
+  .t-cell{padding:.5rem .3rem .45rem}
+}
+@media(max-width:420px){.timer{gap:.3rem}.t-cell{padding:.5rem .3rem .45rem;border-radius:11px}.flips{gap:2px}}
+@media(max-width:360px){.timer{gap:.2rem;--fw:21px;--fh:31px;--fs:.85rem}.t-cell{padding:.45rem .15rem .4rem}}
+@media(prefers-reduced-motion:reduce){
+  .flip.go .fc.fc-fold,.flip.go .fc.fc-unfold{display:none;animation:none}
+  .flip.go .fc-bot::after{animation:none}
+  /* a frozen 000 reads as broken, so drop the group entirely */
+  .ms-cell{display:none}
+}
 
 /* recent purchase pops */
 .pop-note{position:fixed;left:1.2rem;bottom:1.2rem;z-index:85;background:rgba(13,16,38,.9);border:1px solid var(--glass-brd);border-radius:14px;padding:.85rem 1.2rem;backdrop-filter:blur(14px);display:flex;gap:.8rem;align-items:center;transform:translateX(-120%);transition:transform .6s cubic-bezier(.2,.8,.2,1);box-shadow:0 16px 44px rgba(0,0,0,.5);max-width:320px}
@@ -878,13 +954,13 @@ footer a:hover{color:var(--gold)}
         <a class="btn btn-ghost" href="#packages">View Gift Packages</a>
       </div>
       <div class="trustline fx in d3">
-        <span><span class="stars" aria-hidden="true">★★★★★</span>&nbsp;Rated by 10,000+ customers</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Money-back guarantee</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>Instant digital delivery</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>Certificate by email in minutes</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Replacement or refund if it arrives damaged</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Free corrections before production</span>
       </div>
       <div class="hero-stats fx in d3">
         <div class="hstat"><div class="n" data-registry>—</div><div class="l">Stars named</div></div>
-        <div class="hstat"><div class="n" data-count="49" data-decimal="1">0</div><div class="l">Average rating</div></div>
+        <div class="hstat"><div class="n" data-stat="reviews">—</div><div class="l">Customer reviews</div></div>
         <div class="hstat"><div class="n">SSL</div><div class="l">Secure checkout</div></div>
       </div>
     </div>
@@ -928,7 +1004,7 @@ footer a:hover{color:var(--gold)}
       <div class="tier pop fx" data-tier="standard">
         <span class="flag">Most Popular</span>
         <h3>Standard</h3>
-        <div class="price">$39 <small>AUD</small></div>
+        <div class="price">$29 <small>AUD</small></div>
         <p class="sub" style="font-size:.84rem">Perfect for a heartfelt surprise, delivered in minutes.</p>
         <ul>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>Personalised digital certificate</li>
@@ -1003,60 +1079,6 @@ footer a:hover{color:var(--gold)}
   </div>
 </section>
 
-<!-- ============ SOCIAL PROOF ============ -->
-<section class="proof">
-  <div class="wrap">
-    <div class="center fx">
-      <span class="eyebrow">Loved around the world</span>
-      <h2>In Their Words</h2>
-    </div>
-    <div class="reviews-vp" id="reviewsVp" aria-label="Customer reviews carousel">
-      <div class="reviews-track" id="reviewsTrack">
-        <article class="review">
-          <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
-          <p>"My wife cried when she opened it. We found 'her' star together in the galaxy explorer on our anniversary. Unreal experience."</p>
-          <div class="who"><div class="avatar">JM</div><div><div class="nm">James M.</div><div class="oc">Anniversary · Melbourne</div></div></div>
-        </article>
-        <article class="review">
-          <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
-          <p>"We named a star for Dad's memorial. The framed certificate is beautiful and the coordinates mean we can always find him."</p>
-          <div class="who"><div class="avatar">SP</div><div><div class="nm">Sarah P.</div><div class="oc">Memorial · London</div></div></div>
-        </article>
-        <article class="review">
-          <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
-          <p>"Ordered at 11pm, certificate arrived instantly, surprise saved. The quality looks far more expensive than the price."</p>
-          <div class="who"><div class="avatar">AK</div><div><div class="nm">Aisha K.</div><div class="oc">Birthday · Toronto</div></div></div>
-        </article>
-        <article class="review">
-          <div class="stars" aria-label="4 out of 5 stars">★★★★☆</div>
-          <p>"Lovely keepsake and the recipient was genuinely touched. Took a couple of days for the email to arrive, but the framed map was worth the wait."</p>
-          <div class="who"><div class="avatar">DN</div><div><div class="nm">Daniel N.</div><div class="oc">Wedding · Sydney</div></div></div>
-        </article>
-        <article class="review">
-          <div class="stars" aria-label="3 out of 5 stars">★★★☆☆</div>
-          <p>"It's a nice gift, but I'd assumed the gold seal was a real raised emboss and the signature hand-signed in ink. It's actually a high-quality print — looks good framed, just set your expectations."</p>
-          <div class="who"><div class="avatar">RC</div><div><div class="nm">Rebecca C.</div><div class="oc">New Baby · Auckland</div></div></div>
-        </article>
-        <article class="review">
-          <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
-          <p>"The galaxy explorer is mesmerising — spent an hour choosing the perfect star. The certificate exceeded my expectations."</p>
-          <div class="who"><div class="avatar">TL</div><div><div class="nm">Thomas L.</div><div class="oc">Valentine's · Dublin</div></div></div>
-        </article>
-        <article class="review">
-          <div class="stars" aria-label="3 out of 5 stars">★★★☆☆</div>
-          <p>"Thoughtful idea and the coordinates are a nice touch. Bit pricier than I expected for a printed certificate — I thought the wax-style seal would be a physical emboss. Still, my mum liked it."</p>
-          <div class="who"><div class="avatar">HW</div><div><div class="nm">Henry W.</div><div class="oc">Mother's Day · Perth</div></div></div>
-        </article>
-        <article class="review">
-          <div class="stars" aria-label="4 out of 5 stars">★★★★☆</div>
-          <p>"Beautiful presentation and a unique gift she'll remember. Would've loved a physical hand-signed touch, but the digital certificate itself is gorgeous and arrived fast."</p>
-          <div class="who"><div class="avatar">PG</div><div><div class="nm">Priya G.</div><div class="oc">Anniversary · Singapore</div></div></div>
-        </article>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ============ OCCASIONS ============ -->
 <section id="occasions">
   <div class="wrap">
@@ -1108,18 +1130,38 @@ footer a:hover{color:var(--gold)}
     <div class="promo fx">
       <div>
         <span class="eyebrow">Winter special</span>
-        <h3 class="serif">Buy one star, get one free</h3>
-        <p class="p-sub">Add a second star to your order and it's on us, until Christmas Eve · <span id="popularNote">237 stars named in the past 24 hours</span></p>
+        <h3 class="serif">A star for two</h3>
+        <p class="p-sub">Add a second star to your order and it's on us, until Christmas Eve</p>
       </div>
       <!-- countdown + CTA: margin-left:auto keeps this column pinned to the right
            edge even when .promo wraps it onto its own line, where
            justify-content:space-between would otherwise leave it at the left -->
       <div style="display:flex;flex-direction:column;gap:1rem;align-items:flex-end;margin-left:auto">
-        <div class="timer" id="timer" aria-label="Offer countdown">
-          <div class="t-cell"><div class="tn" id="t-d">14</div><div class="tl">Days</div></div>
-          <div class="t-cell"><div class="tn" id="t-h">11</div><div class="tl">Hours</div></div>
-          <div class="t-cell"><div class="tn" id="t-m">23</div><div class="tl">Minutes</div></div>
-          <div class="t-cell"><div class="tn" id="t-s">45</div><div class="tl">Seconds</div></div>
+        <div class="timer" id="timer" role="group"
+             aria-label="Winter special offer ends 24 December 2026 at 11:59 pm Melbourne time">
+          <div class="t-cell" aria-hidden="true">
+            <div class="flips" id="t-d"><div class="flip"><span class="fc fc-top"><span>0</span></span><span class="fc fc-bot"><span>0</span></span><span class="fc fc-fold"><span>0</span></span><span class="fc fc-unfold"><span>0</span></span></div><div class="flip"><span class="fc fc-top"><span>0</span></span><span class="fc fc-bot"><span>0</span></span><span class="fc fc-fold"><span>0</span></span><span class="fc fc-unfold"><span>0</span></span></div></div>
+            <div class="tl">Days</div>
+          </div>
+          <div class="t-cell" aria-hidden="true">
+            <div class="flips" id="t-h"><div class="flip"><span class="fc fc-top"><span>0</span></span><span class="fc fc-bot"><span>0</span></span><span class="fc fc-fold"><span>0</span></span><span class="fc fc-unfold"><span>0</span></span></div><div class="flip"><span class="fc fc-top"><span>0</span></span><span class="fc fc-bot"><span>0</span></span><span class="fc fc-fold"><span>0</span></span><span class="fc fc-unfold"><span>0</span></span></div></div>
+            <div class="tl">Hours</div>
+          </div>
+          <div class="t-cell" aria-hidden="true">
+            <div class="flips" id="t-m"><div class="flip"><span class="fc fc-top"><span>0</span></span><span class="fc fc-bot"><span>0</span></span><span class="fc fc-fold"><span>0</span></span><span class="fc fc-unfold"><span>0</span></span></div><div class="flip"><span class="fc fc-top"><span>0</span></span><span class="fc fc-bot"><span>0</span></span><span class="fc fc-fold"><span>0</span></span><span class="fc fc-unfold"><span>0</span></span></div></div>
+            <div class="tl">Minutes</div>
+          </div>
+          <div class="t-cell" aria-hidden="true">
+            <div class="flips" id="t-s"><div class="flip"><span class="fc fc-top"><span>0</span></span><span class="fc fc-bot"><span>0</span></span><span class="fc fc-fold"><span>0</span></span><span class="fc fc-unfold"><span>0</span></span></div><div class="flip"><span class="fc fc-top"><span>0</span></span><span class="fc fc-bot"><span>0</span></span><span class="fc fc-fold"><span>0</span></span><span class="fc fc-unfold"><span>0</span></span></div></div>
+            <div class="tl">Seconds</div>
+          </div>
+          <div class="t-cell ms-cell" aria-hidden="true">
+            <div class="flips">
+              <div class="reel"><div class="rs step" id="ms-hundreds"><span class="d">0</span><span class="d">1</span><span class="d">2</span><span class="d">3</span><span class="d">4</span><span class="d">5</span><span class="d">6</span><span class="d">7</span><span class="d">8</span><span class="d">9</span><span class="d">0</span></div></div>
+              <div class="reel"><div class="rs" id="ms-tens"><span class="d">0</span><span class="d">1</span><span class="d">2</span><span class="d">3</span><span class="d">4</span><span class="d">5</span><span class="d">6</span><span class="d">7</span><span class="d">8</span><span class="d">9</span><span class="d">0</span></div></div>
+            </div>
+            <div class="tl">Milliseconds</div>
+          </div>
         </div>
         <button class="btn btn-gold btn-sm" data-launch>Claim the Offer</button>
       </div>
@@ -1160,7 +1202,7 @@ footer a:hover{color:var(--gold)}
   <div class="wrap foot-in">
     <div>
       <div class="logo" style="margin-bottom:.8rem"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" stroke="#D9B96C" stroke-width="1.2" fill="rgba(217,185,108,.15)"/></svg>Astralis</div>
-      <p style="max-width:280px">Symbolic star naming, crafted as a luxury gift experience since 2019.</p>
+      <p style="max-width:280px">Symbolic star naming, crafted as a luxury gift experience.</p>
     </div>
     <div class="cols">
       <div><h5>Shop</h5><ul><li><a href="#packages">Packages</a></li><li><a href="/occasions">Occasions</a></li><li><a href="#personalise">Personalise</a></li></ul></div>
@@ -1344,7 +1386,7 @@ footer a:hover{color:var(--gold)}
 
     <div class="co-step" id="co-1">
       <div class="pkg-pick">
-        <label><span style="display:flex;align-items:center"><input type="radio" name="pkg" value="standard"><span><span class="pp-n">Standard · Most popular</span><br><span class="pp-d">Digital certificate · instant delivery</span></span></span><span class="pp-p">$39</span></label>
+        <label><span style="display:flex;align-items:center"><input type="radio" name="pkg" value="standard"><span><span class="pp-n">Standard · Most popular</span><br><span class="pp-d">Digital certificate · instant delivery</span></span></span><span class="pp-p">$29</span></label>
         <label><span style="display:flex;align-items:center"><input type="radio" name="pkg" value="premium" checked><span><span class="pp-n">Premium</span><br><span class="pp-d">Printed certificate · luxury folder · star map</span></span></span><span class="pp-p">$79</span></label>
         <label><span style="display:flex;align-items:center"><input type="radio" name="pkg" value="ultimate"><span><span class="pp-n">Ultimate Gift</span><br><span class="pp-d">Framed · gift box · priority</span></span></span><span class="pp-p">$139</span></label>
       </div>
@@ -1406,7 +1448,7 @@ footer a:hover{color:var(--gold)}
     <div class="co-step" id="co-3" hidden>
       <div class="summary">
         <div><span id="sum-pkg">Premium Package</span><span id="sum-price">$79.00</span></div>
-        <div id="sum-promo" hidden><span style="color:#9ff0b9">Winter special · second star free</span><span id="sum-promo-amt" style="color:#9ff0b9">−$39.00</span></div>
+        <div id="sum-promo" hidden><span style="color:#9ff0b9">Winter special · second star free</span><span id="sum-promo-amt" style="color:#9ff0b9">−$29.00</span></div>
         <div><span>Star map upgrade</span><span style="color:#9ff0b9">Free</span></div>
         <div><span>Shipping</span><span style="color:#9ff0b9">Free</span></div>
         <div><span>Certificate style</span><span id="sum-style">Midnight</span></div>
@@ -1418,7 +1460,7 @@ footer a:hover{color:var(--gold)}
       <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:.7rem" id="co-back2">Back</button>
       <div class="secure-row">
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secured by Stripe</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>Money-back guarantee</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>Damaged or faulty? Replaced or refunded</span>
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>Instant delivery</span>
       </div>
     </div>
@@ -1509,7 +1551,7 @@ function loadThree(){
       if(e.target.closest&&e.target.closest('[data-launch]'))warm();
     },{passive:true,capture:true}));
 })();
-const state={selectedStar:null,reservedStar:null,reserveEnds:0,pkg:'premium',certTheme:'midnight',bag:[],emailVerified:false,delivery:null,prices:{standard:39,premium:79,ultimate:139}};
+const state={selectedStar:null,reservedStar:null,reserveEnds:0,pkg:'premium',certTheme:'midnight',bag:[],emailVerified:false,delivery:null,prices:{standard:29,premium:79,ultimate:139}};
 
 /* ============================================================================
    ANALYTICS — consent-gated tracker layer
@@ -1680,34 +1722,6 @@ function namedStarTotal(){let n=0;for(let i=0;i<STAR_TOTAL;i++)if(h1(i,1)<RESERV
    CERT_SIG_RAW is defined below (before any certificate renders). It fills with
    --cink via CSS, so it matches the registrar signature's colour on both finishes. */
 
-/* ---------- review carousel: continuous marquee + drag/swipe, pause on hover ----------
-   A duplicated track scrolls slowly and loops seamlessly. It always drifts (a core
-   part of the social-proof section), pauses on hover, and supports manual drag/swipe
-   on desktop and mobile (touch-action:pan-y keeps vertical page scrolling natural). */
-(function(){
-  const vp=$('#reviewsVp'),track=$('#reviewsTrack');if(!vp||!track)return;
-  [...track.children].forEach(n=>{const c=n.cloneNode(true);c.setAttribute('aria-hidden','true');track.appendChild(c);});
-  let half=0;const measure=()=>{half=track.scrollWidth/2;};
-  measure();addEventListener('resize',measure);
-  let x=0,hover=false,dragging=false,lastX=0,raf=0,last=performance.now();
-  const wrap=()=>{if(half>0){if(x<=-half)x+=half;else if(x>0)x-=half;}};
-  const place=()=>{track.style.transform='translateX('+x.toFixed(2)+'px)';};
-  function frame(now){
-    raf=requestAnimationFrame(frame);
-    if(window._ambientPaused){last=now;return;}   /* paused while the explorer is open */
-    const dt=Math.min(3,(now-last)/16.667);last=now;
-    if(!hover&&!dragging)x-=0.35*dt;          /* slow, luxurious drift */
-    wrap();place();
-  }
-  raf=requestAnimationFrame(frame);
-  vp.addEventListener('pointerenter',()=>{hover=true;});
-  vp.addEventListener('pointerleave',()=>{hover=false;});
-  vp.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;vp.classList.add('drag');
-    try{vp.setPointerCapture(e.pointerId);}catch(_){}});
-  vp.addEventListener('pointermove',e=>{if(!dragging)return;x+=e.clientX-lastX;lastX=e.clientX;wrap();place();});
-  const end=()=>{dragging=false;vp.classList.remove('drag');};
-  vp.addEventListener('pointerup',end);vp.addEventListener('pointercancel',end);
-})();
 
 /* ---------- rare "Supernova Flash" ambient event ----------
    An ultra-rare (~2% per session) cosmic moment that can appear over any page —
@@ -1922,16 +1936,165 @@ $$('.q').forEach(q=>{
    visitor in London must not still see time on the clock after the offer has
    closed in Sydney and the discount has stopped applying. */
 const PROMO_LABEL='Winter special · second star free';
-const PROMO_ENDS=Date.parse('2026-12-24T13:00:00Z');   /* 25 Dec 2026 00:00 AEDT — midnight at the close of Christmas Eve */
+const PROMO_ENDS=Date.parse('2026-12-24T12:59:00Z');   /* 24 Dec 2026 23:59 AEDT — Melbourne. Must equal PROMO.endsAt in app/lib/catalog.js */
 function promoLive(){return Date.now()<PROMO_ENDS;}
-const end=PROMO_ENDS;
-setInterval(()=>{
-  let d=Math.max(0,end-Date.now())/1000;
-  $('#t-d').textContent=String(Math.floor(d/86400)).padStart(2,'0');
-  $('#t-h').textContent=String(Math.floor(d/3600)%24).padStart(2,'0');
-  $('#t-m').textContent=String(Math.floor(d/60)%60).padStart(2,'0');
-  $('#t-s').textContent=String(Math.floor(d)%60).padStart(2,'0');
-},500);
+
+/* ---- split-flap countdown ----
+   Every frame recomputes from the fixed deadline rather than decrementing, so a
+   throttled tab, a sleeping laptop or a reload all land on the same remaining
+   time, and every visitor sees the same clock. Only the milliseconds are
+   rewritten per frame; the eight flip cards are touched solely when their own
+   digit changes. */
+(function(){
+  const timer=$('#timer');if(!timer)return;
+  const groups=['#t-d','#t-h','#t-m','#t-s'].map(id=>$(id));
+  if(groups.some(g=>!g))return;
+  const reelH=$('#ms-hundreds'),reelT=$('#ms-tens');
+  let lastHundreds=-1,cellPx=0;
+  /* Date.now() has only whole-millisecond resolution, which is too coarse to
+     position the two fast reels smoothly. performance.now() is sub-millisecond,
+     so this gives a fractional epoch for the decorative motion only — the
+     countdown itself stays on Date.now(). */
+  const T0=Date.now()-performance.now();
+
+  /* Measured once, and again on resize — never per frame. --fh is a clamp() and
+     usually resolves to a fraction of a pixel; driving translateY off it leaves
+     the glyphs on subpixel boundaries (blurred) and the two strips a hair out of
+     register with each other. Rounding the cell to whole pixels and publishing it
+     as --cell puts the windows, the digit cells and every transform on one
+     integer grid. Reads 0 while the group is display:none, which is fine. */
+  function measureReels(){
+    if(!reelH)return;
+    timer.style.removeProperty('--cell');          /* measure the unrounded height */
+    cellPx=Math.round(reelH.parentElement.getBoundingClientRect().height)||0;
+    if(cellPx)timer.style.setProperty('--cell',cellPx+'px');
+  }
+
+  /* Whole pixels only. Both strips share this one origin and step. */
+  const place=(el,pos)=>{el.style.transform='translateY('+(-Math.round(pos*cellPx))+'px)';};
+
+  /* Hundreds-of-ms reel steps once per 100ms; its transition must not animate
+     the very first placement, nor unwind nine cells backwards on the 0 -> 9 wrap. */
+  function setHundreds(h){
+    if(h===lastHundreds)return;
+    const first=lastHundreds===-1, wrap=lastHundreds===0&&h===9;
+    if(first||wrap){
+      reelH.style.transition='none';
+      place(reelH,first?h:10);   /* cell 10 duplicates cell 0, so the snap is unseen */
+      void reelH.offsetWidth;    /* commit it before the transition comes back */
+      reelH.style.transition='';
+    }
+    lastHundreds=h;
+    if(!first)place(reelH,h);
+  }
+
+  /* Milliseconds to two digits: the hundreds and tens of ms%1000, i.e. the
+     millisecond countdown truncated to its two leading digits. The units digit
+     is deliberately not shown — it turns once per 10ms, far faster than a 60fps
+     frame can sample, so it can only ever read as noise.
+
+     Both reels roll DOWNWARD: a falling digit means a larger translateY, which
+     slides the strip down so the next digit descends into the window from above.
+     The tens reel is continuous and approaches position 10, where the duplicate
+     cell makes its wrap back to 0 invisible. */
+  function spinReels(ms){
+    if(!cellPx){measureReels();if(!cellPx)return;}
+    const msf=PROMO_ENDS-(T0+performance.now());
+    place(reelT,(msf%100)/10);        /* tens of ms: one turn per 100ms */
+    setHundreds(Math.floor((ms%1000)/100));
+  }
+
+  /* Queried live, NOT the load-time `reduceMotion` const: read once at startup
+     it can never notice the setting changing, which silently kills the flip for
+     the rest of the session. */
+  const RM=matchMedia('(prefers-reduced-motion: reduce)');
+  const noFlip=()=>RM.matches;
+
+  /* Put a finished card at rest: the arrived digit becomes the lower half. */
+  function settle(card){
+    if(!card||!card.classList.contains('go'))return;
+    clearTimeout(card._flipT);
+    card.querySelector('.fc-bot span').textContent=card.dataset.v;
+    card.classList.remove('go');
+  }
+
+  function setCard(card,ch){
+    if(card.dataset.v===ch)return;
+    const prev=card.dataset.v;
+    card.dataset.v=ch;
+    const q=cls=>card.querySelector('.'+cls+' span');
+    /* first paint, or motion suppressed: no flip, both halves straight away */
+    if(prev===undefined||noFlip()){
+      q('fc-top').textContent=ch;q('fc-bot').textContent=ch;return;
+    }
+    q('fc-top').textContent=ch;      /* new digit, revealed as the old top folds away */
+    q('fc-bot').textContent=prev;    /* old digit, covered as the new bottom swings up */
+    q('fc-fold').textContent=prev;
+    q('fc-unfold').textContent=ch;
+    card.classList.remove('go');
+    void card.offsetWidth;           /* reflow, so the keyframes re-fire on a repeat digit */
+    card.classList.add('go');
+    /* animationend never fires for a cancelled animation, so without this a card
+       could keep .go — and its stale lower half — indefinitely. */
+    clearTimeout(card._flipT);
+    card._flipT=setTimeout(()=>settle(card),900);
+  }
+
+  /* Pad/trim to the card count so a 3-digit day total cannot index past them. */
+  function write(group,val){
+    const cards=group.children,n=cards.length;
+    const str=String(val).padStart(n,'0').slice(-n);
+    for(let i=0;i<n;i++)setCard(cards[i],str[i]);
+  }
+
+  timer.addEventListener('animationend',e=>{
+    if(!e.target.classList||!e.target.classList.contains('fc-unfold'))return;
+    settle(e.target.parentElement);
+  });
+
+  let stopped=false,raf=0,tid=0;
+
+  function paint(){
+    const ms=PROMO_ENDS-Date.now();
+    if(ms<=0){                       /* clamp at zero — never a negative number */
+      stopped=true;halt();
+      groups.forEach(g=>write(g,0));
+      if(reelH){place(reelH,0);place(reelT,0);}
+      /* The offer is over. Leaving "Claim the Offer" and "it's on us" on screen
+         would advertise a discount applyPromo() no longer grants. */
+      const sec=timer.closest('section');
+      if(sec)sec.style.display='none';
+      return;
+    }
+    const t=Math.floor(ms/1000);
+    write(groups[0],Math.floor(t/86400));
+    write(groups[1],Math.floor(t/3600)%24);
+    write(groups[2],Math.floor(t/60)%60);
+    write(groups[3],t%60);
+    /* the only thing that genuinely changes every frame */
+    if(reelH&&reelT&&!noFlip())spinReels(ms);
+  }
+
+  function frame(){raf=requestAnimationFrame(frame);paint();}
+  function halt(){cancelAnimationFrame(raf);raf=0;clearInterval(tid);tid=0;}
+  /* Milliseconds need a frame loop; without them a 4Hz timer is plenty, and a
+     60fps loop is the wrong thing to run for someone who asked for less motion. */
+  function run(){
+    if(stopped||document.hidden)return;
+    halt();paint();
+    if(noFlip())tid=setInterval(paint,250);else frame();
+  }
+
+  measureReels();
+  addEventListener('resize',()=>{measureReels();lastHundreds=-1;});
+
+  run();
+  /* A hidden tab should not hold a frame loop open; recompute on return. */
+  document.addEventListener('visibilitychange',()=>{document.hidden?halt():run();});
+  /* Switch drivers if the motion preference changes mid-session. */
+  if(RM.addEventListener)RM.addEventListener('change',run);
+  else if(RM.addListener)RM.addListener(run);
+})();
 
 /* ---------- recent purchase pops ---------- */
 (function(){

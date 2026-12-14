@@ -8,7 +8,7 @@ export const CURRENCY = 'aud';
 
 /** Server-side price catalogue, in cents. The single source of truth. */
 export const PACKAGES = {
-  standard: { name: 'Standard Package', priceCents: 3900, desc: 'Digital certificate · instant delivery' },
+  standard: { name: 'Standard Package', priceCents: 2900, desc: 'Digital certificate · instant delivery' },
   premium: { name: 'Premium Package', priceCents: 7900, desc: 'Printed certificate · luxury folder · star map' },
   ultimate: { name: 'Ultimate Gift Package', priceCents: 13900, desc: 'Framed · gift box · priority' },
 };
@@ -23,7 +23,7 @@ export const PACKAGES = {
  * to say the same thing. Change them in the same commit, or the site advertises
  * a price it will not honour.
  *
- * The window closes at midnight at the close of Christmas Eve, Sydney time (the
+ * The window closes at 23:59 on Christmas Eve, Melbourne time (the
  * business is Australian and every price here is AUD), written as the
  * equivalent UTC instant because the functions run in UTC.
  */
@@ -31,7 +31,7 @@ export const PROMO = {
   code: 'WINTER-BOGO-2026',
   label: 'Winter special · second star free',
   minItems: 2,
-  endsAt: Date.parse('2026-12-24T13:00:00Z'), // 2026-12-25 00:00 AEDT (UTC+11)
+  endsAt: Date.parse('2026-12-24T12:59:00Z'), // 2026-12-24 23:59 AEDT (UTC+11), Melbourne
 };
 
 /** Is the offer running at `at`? */

@@ -58,11 +58,11 @@ export function pageMetadata(slug) {
       siteName: 'Astralis',
       type: 'website',
       locale: 'en_AU',
-      images: [{ url: `${SITE_URL}/logo.png`, width: 1024, height: 1024, alt: 'The Astralis celestial registry emblem' }],
+      images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: 'Astralis — name a star for someone special' }],
     },
     // 'summary', not 'summary_large_image': the only card art is the square
     // logo, which a wide card letterboxes badly.
-    twitter: { card: 'summary', title, description: p.description, images: [`${SITE_URL}/logo.png`] },
+    twitter: { card: 'summary_large_image', title, description: p.description, images: [`${SITE_URL}/og.png`] },
   };
 }
 

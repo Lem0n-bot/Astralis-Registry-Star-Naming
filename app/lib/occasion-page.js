@@ -32,9 +32,9 @@ export function occasionMetadata(slug) {
       siteName: 'Astralis',
       type: 'article',
       locale: 'en_AU',
-      images: [{ url: `${SITE_URL}/logo.png`, width: 1024, height: 1024, alt: 'The Astralis celestial registry emblem' }],
+      images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: 'Astralis — name a star for someone special' }],
     },
-    twitter: { card: 'summary', title: o.metaTitle, description: o.description, images: [`${SITE_URL}/logo.png`] },
+    twitter: { card: 'summary_large_image', title: o.metaTitle, description: o.description, images: [`${SITE_URL}/og.png`] },
   };
 }
 
@@ -105,7 +105,7 @@ const Cta = ({ label }) => (
   <div className="occ-cta">
     <div className="t">
       <strong>{label}</strong>
-      <span>Explore the galaxy, choose a star and preview the certificate before you pay. From $39 AUD.</span>
+      <span>Explore the galaxy, choose a star and preview the certificate before you pay. From $29 AUD.</span>
     </div>
     <a className="btn-gold" href="/#packages">View gift packages</a>
   </div>
