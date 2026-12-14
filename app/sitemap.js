@@ -1,12 +1,15 @@
 /**
  * /sitemap.xml
  *
- * The home page plus the six information pages. Submit this in Google Search
- * Console — nothing here gets discovered quickly without it.
+ * The home page, the occasion hub and its eight landing pages, and the six
+ * information pages. Submit this in Google Search Console — nothing here gets
+ * discovered quickly without it.
  *
- * Add occasion landing pages here as they ship.
+ * Adding a slug to OCCASION_SLUGS or PAGE_SLUGS is enough; it appears here
+ * automatically.
  */
 import { PAGE_SLUGS } from './lib/site-pages.js';
+import { OCCASION_SLUGS } from './lib/occasions.js';
 import { SITE_URL } from './lib/site-url.js';
 
 // Legal/support copy changes rarely; the home page carries the live promo.
@@ -22,6 +25,19 @@ export default function sitemap() {
       changeFrequency: 'weekly',
       priority: 1,
     },
+    {
+      // The commercial hub — second only to the home page.
+      url: `${SITE_URL}/occasions`,
+      lastModified,
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
+    ...OCCASION_SLUGS.map((slug) => ({
+      url: `${SITE_URL}/occasions/${slug}`,
+      lastModified,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    })),
     ...PAGE_SLUGS.map((slug) => ({
       url: `${SITE_URL}/${slug}`,
       lastModified,

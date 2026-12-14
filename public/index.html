@@ -519,6 +519,8 @@ button.chip:hover{border-color:var(--gold);color:var(--star)}
 .occ .ic{font-size:1.7rem;display:block;margin-bottom:.7rem;filter:drop-shadow(0 0 12px rgba(217,185,108,.4))}
 .occ h4{font-family:var(--display);font-size:1.12rem}
 .occ p{font-size:.76rem;color:var(--mute);margin-top:.3rem}
+.occ-more{display:inline-block;margin-top:.9rem;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid rgba(217,185,108,.35);padding-bottom:2px;transition:color .3s,border-color .3s}
+.occ-more:hover{color:var(--gold-bright);border-color:var(--gold-bright)}
 @media(max-width:900px){.occ-grid{grid-template-columns:1fr 1fr}}
 
 /* ============ TRUST ============ */
@@ -1012,14 +1014,14 @@ footer a:hover{color:var(--gold)}
       <h2>Gift Occasions</h2>
     </div>
     <div class="occ-grid">
-      <div class="occ fx" data-launch><span class="ic">🎂</span><h4>Birthday</h4><p>A gift that outshines every other</p></div>
-      <div class="occ fx" data-launch><span class="ic">💍</span><h4>Anniversary</h4><p>Mark another year, eternally</p></div>
-      <div class="occ fx d1" data-launch><span class="ic">🕊️</span><h4>Wedding</h4><p>Two names, one sky</p></div>
-      <div class="occ fx d1" data-launch><span class="ic">❤️</span><h4>Valentine's Day</h4><p>Romance, written in light</p></div>
-      <div class="occ fx d2" data-launch><span class="ic">🌷</span><h4>Mother's Day</h4><p>For the centre of your universe</p></div>
-      <div class="occ fx d2" data-launch><span class="ic">🧭</span><h4>Father's Day</h4><p>For the one who guides you</p></div>
-      <div class="occ fx d3" data-launch><span class="ic">👶</span><h4>New Baby</h4><p>A star born the same day</p></div>
-      <div class="occ fx d3" data-launch><span class="ic">🕯️</span><h4>Memorial Tribute</h4><p>A light that never goes out</p></div>
+      <div class="occ fx" data-launch><span class="ic">🎂</span><h4>Birthday</h4><p>A gift that outshines every other</p><a class="occ-more" href="/occasions/birthday">Read more</a></div>
+      <div class="occ fx" data-launch><span class="ic">💍</span><h4>Anniversary</h4><p>Mark another year, eternally</p><a class="occ-more" href="/occasions/anniversary">Read more</a></div>
+      <div class="occ fx d1" data-launch><span class="ic">🕊️</span><h4>Wedding</h4><p>Two names, one sky</p><a class="occ-more" href="/occasions/wedding">Read more</a></div>
+      <div class="occ fx d1" data-launch><span class="ic">❤️</span><h4>Valentine's Day</h4><p>Romance, written in light</p><a class="occ-more" href="/occasions/valentines-day">Read more</a></div>
+      <div class="occ fx d2" data-launch><span class="ic">🌷</span><h4>Mother's Day</h4><p>For the centre of your universe</p><a class="occ-more" href="/occasions/mothers-day">Read more</a></div>
+      <div class="occ fx d2" data-launch><span class="ic">🧭</span><h4>Father's Day</h4><p>For the one who guides you</p><a class="occ-more" href="/occasions/fathers-day">Read more</a></div>
+      <div class="occ fx d3" data-launch><span class="ic">👶</span><h4>New Baby</h4><p>A star born the same day</p><a class="occ-more" href="/occasions/new-baby">Read more</a></div>
+      <div class="occ fx d3" data-launch><span class="ic">🕯️</span><h4>Memorial Tribute</h4><p>A light that never goes out</p><a class="occ-more" href="/occasions/memorial">Read more</a></div>
     </div>
   </div>
 </section>
@@ -1110,7 +1112,8 @@ footer a:hover{color:var(--gold)}
       <p style="max-width:280px">Symbolic star naming, crafted as a luxury gift experience since 2019.</p>
     </div>
     <div class="cols">
-      <div><h5>Shop</h5><ul><li><a href="#packages">Packages</a></li><li><a href="#occasions">Occasions</a></li><li><a href="#personalise">Personalise</a></li></ul></div>
+      <div><h5>Shop</h5><ul><li><a href="#packages">Packages</a></li><li><a href="/occasions">Occasions</a></li><li><a href="#personalise">Personalise</a></li></ul></div>
+      <div><h5>Occasions</h5><ul><li><a href="/occasions/birthday">Birthday</a></li><li><a href="/occasions/anniversary">Anniversary</a></li><li><a href="/occasions/wedding">Wedding</a></li><li><a href="/occasions/memorial">Memorial</a></li></ul></div>
       <div><h5>Company</h5><ul><li><a href="/faq" data-page="faq">FAQ</a></li><li><a href="/about" data-page="about">About</a></li><li><a href="/contact" data-page="contact">Contact</a></li></ul></div>
       <div><h5>Legal</h5><ul><li><a href="/terms" data-page="terms">Terms</a></li><li><a href="/privacy" data-page="privacy">Privacy</a></li><li><a href="/refunds" data-page="refunds">Refunds</a></li></ul></div>
     </div>
@@ -3529,7 +3532,12 @@ function closeExplorerCinematic(after){
   },true);
 }
 $('#expClose').addEventListener('click',()=>closeExplorerCinematic());
-$$('[data-launch]').forEach(b=>b.addEventListener('click',openExplorerCinematic));
+/* A [data-launch] element may now contain a real link (the occasion cards link
+   to /occasions/<slug>); let those navigate rather than opening the explorer. */
+$$('[data-launch]').forEach(b=>b.addEventListener('click',e=>{
+  if(e.target.closest('a[href]'))return;
+  openExplorerCinematic(e);
+}));
 
 /* ---------- registry search (name lookup, partial + case-insensitive) ---------- */
 (function(){

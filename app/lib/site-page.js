@@ -38,7 +38,7 @@ export function pageMetadata(slug) {
   };
 }
 
-const CSS = `
+export const PAGE_CSS = `
 :root{
   --gold:#D9B96C; --gold-bright:#F2DCA2; --star:#F7F4EC; --mute:#98A0C4;
   --line:rgba(217,185,108,.22); --glass:rgba(16,20,46,.55); --glass-brd:rgba(255,255,255,.09);
@@ -130,7 +130,7 @@ export default function SitePage({ slug, children }) {
 
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: PAGE_CSS }} />
       <div className="sub-head">
         <Wordmark />
         <a className="chip" href="/">✕ &nbsp;Back to site</a>
@@ -146,6 +146,8 @@ export default function SitePage({ slug, children }) {
 
       <footer className="sub-foot">
         <nav aria-label="Information pages">
+          {/* Links the information cluster to the occasion cluster. */}
+          <a href="/occasions">All occasions</a>
           {PAGE_SLUGS.filter((s) => s !== slug).map((s) => (
             <a key={s} href={`/${s}`}>{SITE_PAGES[s].title}</a>
           ))}
