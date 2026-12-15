@@ -252,7 +252,7 @@ export const OCCASIONS = {
     cardLine: 'For the one who guides you',
     title: "Name a Star for Father's Day",
     metaTitle: "Name a Star for Father's Day · Astralis",
-    lede: 'Australian Father's Day is the first Sunday in September — not June. A star is a decent answer to the man who already has every tool he needs.',
+    lede: "Australian Father's Day is the first Sunday in September — not June. A star is a decent answer to the man who already has every tool he needs.",
     description: "Name a star for Father's Day in Australia — the first Sunday in September. Personalised certificate from $29 AUD, or printed and framed from $79 AUD.",
     body: `
 <p>Worth stating plainly, because half the internet gets it wrong: <b>Father's Day in Australia is the first Sunday in September</b>, not the third Sunday in June. If you have been reading gift guides written for the northern hemisphere, you have the wrong date and roughly three extra months.</p>

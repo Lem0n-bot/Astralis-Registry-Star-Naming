@@ -584,9 +584,9 @@ button.chip:hover{border-color:var(--gold);color:var(--star)}
 .timer{display:flex;gap:.55rem;
   --fw:clamp(22px,6.2vw,40px);--fh:clamp(36px,9.4vw,56px);--fs:clamp(.95rem,3.1vw,1.7rem)}
 .t-cell{flex:none;background:rgba(5,7,15,.6);border:1px solid var(--glass-brd);border-radius:14px;padding:.7rem .6rem .6rem;text-align:center;backdrop-filter:blur(8px)}
-.flips{display:flex;gap:3px;justify-content:center}
-.flip{flex:none;position:relative;width:var(--fw);height:var(--fh);
-  perspective:calc(var(--fh) * 3);   /* proportional, so the 3D reads at every clamped size */
+.flips{display:flex;gap:3px;justify-content:center;align-items:flex-start}
+.flip{flex:none;position:relative;width:var(--fw);height:var(--cell,var(--fh));
+  perspective:calc(var(--cell,var(--fh)) * 3);   /* proportional, so the 3D reads at every clamped size */
   border-radius:6px;background:rgba(4,6,14,.92);
   /* font-style:normal is load-bearing: these panels were <i> elements, whose UA
      style is italic, and nothing in this sheet resets it. */
@@ -597,7 +597,9 @@ button.chip:hover{border-color:var(--gold);color:var(--star)}
   justify-content:center;backface-visibility:hidden;background:inherit}
 .fc-top,.fc-fold{top:0;border-radius:6px 6px 0 0;border-bottom:1px solid rgba(0,0,0,.6)}
 .fc-bot,.fc-unfold{bottom:0;border-radius:0 0 6px 6px;border-top:1px solid rgba(255,255,255,.05)}
-.fc span{display:block;width:100%;height:var(--fh);line-height:var(--fh);text-align:center}
+/* Same height/line-height pairing as .reel .d, off the same --cell, so a
+   flip digit and a reel digit share one optical centre line. */
+.fc span{display:block;width:100%;height:var(--cell,var(--fh));line-height:var(--cell,var(--fh));text-align:center}
 .fc-bot span,.fc-unfold span{transform:translateY(-50%)}
 /* the resting lower half darkens as the top folds down onto it, then is taken
    over by .fc-unfold — the shading is what sells a real flap */
@@ -618,16 +620,22 @@ button.chip:hover{border-color:var(--gold);color:var(--star)}
 @keyframes flipShade{0%{opacity:0}50%{opacity:.42}100%{opacity:0}}
 /* hundredths: two slot-machine reels. Each is a 0-9 strip plus a duplicate 0,
    inside a window exactly one digit tall with overflow hidden.
-   The strip ASCENDS 0->9 on purpose: counting down means translateY increases,
-   so the strip travels downward and each lower digit descends into the window
-   from the top. A 9->0 strip would make them arrive from the bottom. */
+
+   DIRECTION. The window shows the strip from pos*cell to (pos+1)*cell, and
+   place() sets translateY(-pos*cell). The strip ASCENDS 0->9, and a countdown
+   walks pos DOWNWARD (9 then 8 then 7...), so translateY rises towards 0, the
+   strip slides DOWN, and the next lower digit -- which sits one cell ABOVE the
+   current one -- descends into the window from the top. That is the same
+   downward travel as the flip cards' fold. Inverting the strip to 9->0 would
+   send the digits up from the bottom, so do not "sort" these spans. */
 .reel{flex:none;position:relative;overflow:hidden;
-  /* identical geometry to .flip, so the reels sit beside the flip cards on the
-     same grid. --cell is the window height rounded to whole pixels by JS; --fh
-     is a clamp() and resolves to fractions, which blurs the glyphs and lets the
-     two strips drift out of register. No border-top: with box-sizing:border-box
-     it would shrink the content box below the cell height and push the strip
-     down a pixel, which is what knocked these out of line with the flip cards. */
+  /* Identical geometry to .flip -- same --fw, same --cell height, same radius
+     -- so the two reels and the eight cards are one row of equal windows.
+     --cell is that height rounded to whole pixels by JS and applied to the
+     cards too; --fh is a clamp() resolving to fractions, which blurs glyphs and
+     lets the strips drift out of register. No padding, no border: with
+     box-sizing:border-box either shrinks the content box below the cell height
+     and pushes the strip off the centre line. */
   width:var(--fw);height:var(--cell,var(--fh));border-radius:6px;
   background:rgba(4,6,14,.92);
   font-family:var(--num);font-style:normal;
@@ -643,8 +651,12 @@ button.chip:hover{border-color:var(--gold);color:var(--star)}
    digit (.fc span uses the same height/line-height pairing). */
 .reel .d{display:block;height:var(--cell,var(--fh));line-height:var(--cell,var(--fh));text-align:center}
 /* The tenths reel settles with a short ease-out; the y2>1 control point is the
-   overshoot bounce. The hundredths reel is driven every frame, so no transition. */
-.rs.step{transition:transform .085s cubic-bezier(.2,1.5,.4,1)}
+   overshoot bounce. The hundredths reel is driven every frame, so no transition.
+   NOT `.step`: that is the How-it-works card (padding 1.8rem, a border and a
+   counter ::before), and it was landing on this strip -- which is exactly why
+   the left window read narrower, offset and a digit out of line. Keep the
+   modifier namespaced. */
+.rs.rs-step{transition:transform .085s cubic-bezier(.2,1.5,.4,1)}
 .t-cell .tl{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-top:.5rem}
 /* .t-cell sizes to its widest child, and MILLISECONDS is far wider than two
    cards — without this the label, not the reels, would set the cell width. */
@@ -1148,7 +1160,7 @@ footer a:hover{color:var(--gold)}
           </div>
           <div class="t-cell ms-cell" aria-hidden="true">
             <div class="flips">
-              <div class="reel"><div class="rs step" id="ms-hundreds"><span class="d">0</span><span class="d">1</span><span class="d">2</span><span class="d">3</span><span class="d">4</span><span class="d">5</span><span class="d">6</span><span class="d">7</span><span class="d">8</span><span class="d">9</span><span class="d">0</span></div></div>
+              <div class="reel"><div class="rs rs-step" id="ms-hundreds"><span class="d">0</span><span class="d">1</span><span class="d">2</span><span class="d">3</span><span class="d">4</span><span class="d">5</span><span class="d">6</span><span class="d">7</span><span class="d">8</span><span class="d">9</span><span class="d">0</span></div></div>
               <div class="reel"><div class="rs" id="ms-tens"><span class="d">0</span><span class="d">1</span><span class="d">2</span><span class="d">3</span><span class="d">4</span><span class="d">5</span><span class="d">6</span><span class="d">7</span><span class="d">8</span><span class="d">9</span><span class="d">0</span></div></div>
             </div>
             <div class="tl">Milliseconds</div>
@@ -1951,7 +1963,11 @@ function promoLive(){return Date.now()<PROMO_ENDS;}
   function measureReels(){
     if(!reelH)return;
     timer.style.removeProperty('--cell');          /* measure the unrounded height */
-    cellPx=Math.round(reelH.parentElement.getBoundingClientRect().height)||0;
+    /* Measured off a flip CARD, not off a reel: the card is what the reels have
+       to match, and --cell then drives both, so one integer height governs the
+       windows, the digit cells and every transform. */
+    const ref=timer.querySelector('.flip')||reelH.parentElement;
+    cellPx=Math.round(ref.getBoundingClientRect().height)||0;
     if(cellPx)timer.style.setProperty('--cell',cellPx+'px');
   }
 
@@ -1978,10 +1994,11 @@ function promoLive(){return Date.now()<PROMO_ENDS;}
      is deliberately not shown — it turns once per 10ms, far faster than a 60fps
      frame can sample, so it can only ever read as noise.
 
-     Both reels roll DOWNWARD: a falling digit means a larger translateY, which
-     slides the strip down so the next digit descends into the window from above.
-     The tens reel is continuous and approaches position 10, where the duplicate
-     cell makes its wrap back to 0 invisible. */
+     Both reels roll DOWNWARD -- see the DIRECTION note on .reel. The tens reel
+     is continuous: pos runs 9.99 -> 0 across each 100ms and then wraps. The
+     duplicate cell at index 10 is what makes that wrap free: pos 0 and pos 9.99
+     both show a 0 filling the window (the original and the duplicate), so the
+     reset is a sub-pixel discrepancy rather than a leap back up the strip. */
   function spinReels(ms){
     if(!cellPx){measureReels();if(!cellPx)return;}
     const msf=PROMO_ENDS-(T0+performance.now());
