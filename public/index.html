@@ -671,15 +671,6 @@ button.chip:hover{border-color:var(--gold);color:var(--star)}
   .ms-cell{display:none}
 }
 
-/* recent purchase pops */
-.pop-note{position:fixed;left:1.2rem;bottom:1.2rem;z-index:85;background:rgba(13,16,38,.9);border:1px solid var(--glass-brd);border-radius:14px;padding:.85rem 1.2rem;backdrop-filter:blur(14px);display:flex;gap:.8rem;align-items:center;transform:translateX(-120%);transition:transform .6s cubic-bezier(.2,.8,.2,1);box-shadow:0 16px 44px rgba(0,0,0,.5);max-width:320px}
-.pop-note.on{transform:none}
-.pop-note .pn-ic{width:34px;height:34px;border-radius:50%;background:rgba(217,185,108,.12);display:grid;place-items:center;flex:none}
-.pop-note .pn-ic svg{width:17px;height:17px;color:var(--gold)}
-.pop-note div p{font-size:.8rem;color:var(--star)}
-.pop-note div small{font-size:.68rem;color:var(--mute)}
-@media(max-width:759px){.pop-note{display:none}}
-
 /* ============ COOKIE CONSENT ============
    First-visit consent banner: glassmorphism + a soft cosmic aura, pinned bottom.
    z-index 120 keeps it above page content but below every overlay (sub-page 250,
@@ -1216,12 +1207,6 @@ footer a:hover{color:var(--gold)}
     <span>Made under the southern sky ✦</span>
   </div>
 </footer>
-
-<!-- recent purchase pop -->
-<div class="pop-note" id="popNote" aria-live="polite">
-  <div class="pn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></div>
-  <div><p id="pn-text">Olivia from Sydney named a star</p><small id="pn-time">2 minutes ago · Premium Package</small></div>
-</div>
 
 <!-- claim toast -->
 <div class="toast" id="toast" role="status">
@@ -2094,21 +2079,6 @@ function promoLive(){return Date.now()<PROMO_ENDS;}
   /* Switch drivers if the motion preference changes mid-session. */
   if(RM.addEventListener)RM.addEventListener('change',run);
   else if(RM.addListener)RM.addListener(run);
-})();
-
-/* ---------- recent purchase pops ---------- */
-(function(){
-  const names=['Olivia','Liam','Mia','Noah','Charlotte','Ethan','Grace','Lucas','Isla','Henry','Zoe','Mateo'];
-  const cities=['Sydney','Melbourne','Auckland','London','New York','Singapore','Dublin','Toronto','Perth','Berlin'];
-  const pkgs=['Standard','Premium','Premium','Ultimate Gift'];
-  const note=$('#popNote');
-  function show(){
-    if(scrollY<innerHeight*.5||$('#explorer').classList.contains('open'))return;
-    $('#pn-text').textContent=`${names[Math.random()*names.length|0]} from ${cities[Math.random()*cities.length|0]} named a star`;
-    $('#pn-time').textContent=`${2+Math.random()*40|0} minutes ago · ${pkgs[Math.random()*pkgs.length|0]} Package`;
-    note.classList.add('on');setTimeout(()=>note.classList.remove('on'),5200);
-  }
-  setTimeout(function loop(){show();setTimeout(loop,17000+Math.random()*16000);},14000);
 })();
 
 /* ---------- toast ---------- */
