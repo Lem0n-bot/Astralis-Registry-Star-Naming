@@ -561,7 +561,14 @@ button.chip:hover{border-color:var(--gold);color:var(--star)}
 /* ============ OCCASIONS ============ */
 .occ-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;margin-top:3rem}
 .occ{position:relative;border:1px solid var(--glass-brd);border-radius:var(--r);padding:2rem 1.4rem;text-align:center;overflow:hidden;background:rgba(255,255,255,.02);transition:transform .4s,border-color .4s;cursor:pointer}
-.occ::before{content:'';position:absolute;inset:0;background:radial-gradient(220px 160px at 50% 0%,rgba(123,92,240,.18),transparent 70%);opacity:0;transition:opacity .5s}
+/* pointer-events:none is load-bearing, not tidiness. This overlay is
+   position:absolute, so it paints ABOVE the card's inline content -- the
+   .occ-more link included -- and opacity:0 does not stop hit-testing. A
+   pseudo-element cannot be an event target, so a click on "Read more"
+   was dispatched to .occ instead of the <a>, the [data-launch] guard's
+   e.target.closest('a[href]') found nothing, and the explorer opened
+   instead of the occasion page loading. */
+.occ::before{content:'';position:absolute;inset:0;background:radial-gradient(220px 160px at 50% 0%,rgba(123,92,240,.18),transparent 70%);opacity:0;transition:opacity .5s;pointer-events:none}
 .occ:hover{transform:translateY(-7px);border-color:rgba(217,185,108,.4)}
 .occ:hover::before{opacity:1}
 .occ .ic{font-size:1.7rem;display:block;margin-bottom:.7rem;filter:drop-shadow(0 0 12px rgba(217,185,108,.4))}
