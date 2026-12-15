@@ -265,11 +265,21 @@ nav.scrolled{background:rgba(5,7,15,.78);backdrop-filter:blur(18px);-webkit-back
 .ct-cell svg{width:3.7cqw;height:3.7cqw;flex:none;color:var(--cg)}
 .ct-cell .k{font-size:1.5cqw;letter-spacing:.2em;color:var(--cmut);text-transform:uppercase}
 .ct-cell .v{font-family:var(--display);font-size:2.35cqw;color:var(--cink);margin-top:.25cqw;font-weight:600}
-.ct-foot{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:3cqw;padding-top:1.6cqw}
+/* padding-bottom replaces the height the signature role captions used to
+   occupy (~2cqw). Without it the names sit on the inner gold border at
+   inset:3.8cqw, and .ct-in's space-between would redistribute the slack
+   into the gaps above. Keep the footer's total height steady. */
+.ct-foot{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:3cqw;padding-top:1.6cqw;padding-bottom:1.8cqw}
 .ct-sig{display:flex;flex-direction:column;align-items:center}
 .ct-sigsvg{width:13.5cqw;height:4.2cqw;color:var(--cink);opacity:.9}
 .ct-sig span{font-family:var(--display);font-style:italic;font-size:2.05cqw;border-top:1px solid var(--lnc);padding-top:.8cqw;margin-top:.5cqw;width:100%}
-.ct-sig small{font-size:1.3cqw;letter-spacing:.24em;color:var(--cmut);margin-top:.4cqw;text-transform:uppercase}
+/* The signature names sit 9px closer to the signature above them than the
+   original .5cqw gap, so the rule tucks under the signature's lower
+   strokes rather than floating clear of them -- hence the negative value.
+   Scoped off .ct-sigimg because that is a <span> too, so a bare
+   `.ct-sig span` edit would move the ink signature by the same amount and
+   shift the two columns unequally. 9px / 794px (CERT_W) = 1.14cqw. */
+.ct-sig span:not(.ct-sigimg){margin-top:-.64cqw}
 /* real ink signature (png). Its white background is keyed to transparency at
    runtime (keySignature), so we just tint per finish: dark ink as-is on the light
    Ivory cert, inverted to light ink on the dark Midnight cert. Cropped to the ink. */
@@ -2313,9 +2323,9 @@ function certTemplate(d){
    +certCell('cls','Star class','c-cls',d.cls)
    +'</div>'
    +'<div class="ct-foot">'
-   +'<div class="ct-sig">'+SIG1+'<span>The Astralis Registry</span><small>Official registrar</small></div>'
+   +'<div class="ct-sig">'+SIG1+'<span>The AUS Registry</span></div>'
    +'<div class="ct-qr"><span class="ct-idstar">'+CERT_DIVSTAR+'</span><small>Registry ID</small><span class="c-id">'+d.id+'</span></div>'
-   +'<div class="ct-sig"><span class="ct-sigimg" role="img" aria-label="The AUS Registry signature"></span><span>The AUS Registry</span><small>Chief Executive Officer</small></div>'
+   +'<div class="ct-sig"><span class="ct-sigimg" role="img" aria-label="Astralis Group signature"></span><span>Astralis Group</span></div>'
    +'</div>'
    +'</div>';
 }
