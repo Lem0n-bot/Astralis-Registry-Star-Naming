@@ -16,9 +16,15 @@ export const ENV = {
   RESEND_FROM: process.env.RESEND_FROM || 'Astralis Registry <noreply@astralisregistry.com>',
   // Internal recipient for "new order" fulfilment notifications (name, phone,
   // address + items) so the owner can ship via AusPost. Override per-env.
-  // OWNER_EMAIL is the current name; ORDER_NOTIFY_EMAIL is kept as a fallback so
-  // notifications never go dark between setting the new var and deploying.
-  ORDER_NOTIFY_EMAIL: process.env.OWNER_EMAIL || process.env.ORDER_NOTIFY_EMAIL || 'anhtuanasd35@gmail.com',
+  // ORDER_NOTIFY_EMAIL is the only name, matching ENV.ORDER_NOTIFY_EMAIL used
+  // throughout. OWNER_EMAIL was a second name for this same setting and is no
+  // longer read: two names for one value meant the docs and the code
+  // disagreed about which was authoritative.
+  // No hardcoded fallback. A personal address here was published in a public
+  // repo, and because it was never empty it made the
+  // `!ENV.ORDER_NOTIFY_EMAIL` guards in fulfill.js and api/reviews dead code
+  // and /api/health report this as configured when it was not.
+  ORDER_NOTIFY_EMAIL: process.env.ORDER_NOTIFY_EMAIL || '',
   ORDER_TOKEN_SECRET: process.env.ORDER_TOKEN_SECRET || '',
   // Gates POST /api/admin/fulfill, the manual fulfilment replay for an order
   // that was charged but never delivered. Unset = route disabled (404).

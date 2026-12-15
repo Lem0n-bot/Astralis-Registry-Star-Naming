@@ -39,7 +39,7 @@ export const dynamic = 'force-dynamic';
 // unique so no cache can answer them.
 export const fetchCache = 'force-no-store';
 
-/** anhtuanasd35@gmail.com -> anh***@gmail.com — enough to verify, not to harvest. */
+/** orders@example.com -> ord***@example.com. Enough to verify, not to harvest. */
 function mask(value) {
   const str = String(value || '');
   const m = str.match(/([^\s<>@]+)@([^\s<>]+)/);
@@ -99,6 +99,9 @@ export async function GET() {
   // consequence when it is not.
   if (!kv.configured) warnings.push('store_unconfigured');
   if (kv.configured && !checks.keepaliveCron) warnings.push('keepalive_cron_unconfigured');
+  // Now that there is no hardcoded fallback, unset means the owner is never
+  // told about an order, including a print order awaiting postage.
+  if (!checks.ownerNotifyEmail) warnings.push('owner_notify_email_unconfigured');
 
   return Response.json(
     {
