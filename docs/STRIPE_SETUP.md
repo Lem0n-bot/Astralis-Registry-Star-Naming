@@ -21,7 +21,7 @@ npm install            # picks up "stripe" added to package.json
 | `ORDER_TOKEN_SECRET` | ✅ (prod) | HMAC secret for the tokenised (no-login) order/certificate links. Long random string. |
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` | optional | Vercel KV / Upstash Redis. Set both to persist orders + certificates across instances; else in-memory fallback. |
 | `PUPPETEER_EXECUTABLE_PATH` | local only | System Chrome path for cert PDF rendering in dev. Unset on Vercel → `@sparticuz/chromium`. |
-| `OWNER_EMAIL` | ✅ (prod) | Where the owner's copy of every order goes. `ORDER_NOTIFY_EMAIL` is the old name, still honoured. |
+| `ORDER_NOTIFY_EMAIL` | ✅ (prod) | Where the owner's copy of every order, and every submitted review, goes. |
 | `OWNER_COPY_PACKAGES` | optional | Which packages attach the PDF to that copy. Default all three; does **not** gate whether the email is sent. |
 | `ADMIN_SECRET` | optional | Password for the private certificate generator at `/admin/certificate`. Min 16 chars; unset → the page 401s. |
 | `ADMIN_API_TOKEN` | recommended | Bearer token for the fulfilment replay at `/api/admin/fulfill`. Min 24 chars; unset → the route 404s. See `docs/RUNBOOK-FULFILMENT.md`. |

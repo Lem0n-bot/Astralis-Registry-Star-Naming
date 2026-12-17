@@ -23,6 +23,19 @@
  *  - The symbolic / not-IAU-recognised note is rendered by the shared shell on
  *    every page, so it can never be left off one.
  *
+ * TWO FIELDS THAT ARE NOT COPY:
+ *  - `related` is this page's contextual cross-links: [slug, why] pairs, where
+ *    "why" is a real reason a reader of THIS occasion would want THAT one. The
+ *    shell also renders the full list of the other seven, but that grid is a
+ *    navigation element with no anchor text worth anything; these are the links
+ *    that actually tie the cluster together, and the reason they differ per page
+ *    is the same reason the bodies do. Two or three is plenty.
+ *  - `updated` is the date this page's content last materially changed, as
+ *    YYYY-MM-DD. app/sitemap.js publishes it as <lastmod>. It must be edited
+ *    when the copy is, and left alone when it is not: every page previously
+ *    reported the build timestamp, so all sixteen URLs claimed to have changed
+ *    on every deploy and the signal was worth nothing to a crawler.
+ *
  * `body` is trusted, first-party HTML authored here. It is rendered with
  * dangerouslySetInnerHTML and must never interpolate user input.
  */
@@ -45,6 +58,11 @@ export const OCCASIONS = {
     cta: 'Name a star for their birthday',
     navLabel: 'Birthday',
     cardLine: 'A gift that outshines every other',
+    updated: '2026-12-17',
+    related: [
+      ['new-baby', 'A first birthday is two occasions at once, and the arrival itself has its own page.'],
+      ['anniversary', 'If the birthday belongs to a partner, the anniversary is the other date worth fixing in the sky.'],
+    ],
     title: 'Name a Star for a Birthday',
     metaTitle: 'Name a Star for a Birthday · Astralis',
     lede: 'For the person who says they do not want anything, and means it. A star costs them nothing to keep and takes up no space at all.',
@@ -84,6 +102,11 @@ export const OCCASIONS = {
     cta: 'Name a star for your anniversary',
     navLabel: 'Anniversary',
     cardLine: 'Mark another year, eternally',
+    updated: '2026-12-17',
+    related: [
+      ['wedding', 'If the wedding has not happened yet, both the gift and the timing work differently.'],
+      ['valentines-day', 'An anniversary falling near February tends to merge into one gift; this is the other half of it.'],
+    ],
     title: 'Name a Star for an Anniversary',
     metaTitle: 'Name a Star for an Anniversary · Astralis',
     lede: 'Anniversaries reward specificity. A star fixes one date, one name and one point in the sky, and leaves them there.',
@@ -125,6 +148,11 @@ export const OCCASIONS = {
     cta: 'Name a star as a wedding gift',
     navLabel: 'Wedding',
     cardLine: 'Two names, one sky',
+    updated: '2026-12-17',
+    related: [
+      ['anniversary', 'After the day, the same date becomes an anniversary, and that one comes round again.'],
+      ['new-baby', 'The gift most often given to the same couple next.'],
+    ],
     title: 'Name a Star as a Wedding Gift',
     metaTitle: 'Name a Star as a Wedding Gift · Astralis',
     lede: 'A wedding gift that is not on the registry, does not need storing, and cannot be received twice.',
@@ -170,6 +198,11 @@ export const OCCASIONS = {
     cta: "Name a star for Valentine's Day",
     navLabel: "Valentine's Day",
     cardLine: 'Romance, written in light',
+    updated: '2026-12-17',
+    related: [
+      ['anniversary', 'For couples who would rather mark their own date than the one the calendar picked.'],
+      ['wedding', 'If the plan for the night is a proposal rather than a card.'],
+    ],
     title: "Name a Star for Valentine's Day",
     metaTitle: "Name a Star for Valentine's Day · Astralis",
     lede: 'Flowers last a week. This is the same gesture with a longer shelf life, and it can be bought on the night.',
@@ -211,6 +244,11 @@ export const OCCASIONS = {
     cta: "Name a star for Mother's Day",
     navLabel: "Mother's Day",
     cardLine: 'For the centre of your universe',
+    updated: '2026-12-17',
+    related: [
+      ['new-baby', "For a first Mother's Day, the arrival itself usually makes the better occasion line."],
+      ['birthday', 'The same gift, dated to the day that is actually hers.'],
+    ],
     title: "Name a Star for Mother's Day",
     metaTitle: "Name a Star for Mother's Day · Astralis",
     lede: 'For the mother who insists she does not want anything, and will still read the certificate twice.',
@@ -250,6 +288,11 @@ export const OCCASIONS = {
     cta: "Name a star for Father's Day",
     navLabel: "Father's Day",
     cardLine: 'For the one who guides you',
+    updated: '2026-12-17',
+    related: [
+      ['birthday', 'For a father who is impossible to buy for in September and in every other month.'],
+      ['new-baby', "A first Father's Day, and the date underneath it."],
+    ],
     title: "Name a Star for Father's Day",
     metaTitle: "Name a Star for Father's Day · Astralis",
     lede: "Australian Father's Day is the first Sunday in September — not June. A star is a decent answer to the man who already has every tool he needs.",
@@ -291,6 +334,11 @@ export const OCCASIONS = {
     cta: 'Name a star for a new baby',
     navLabel: 'New Baby',
     cardLine: 'A star born the same day',
+    updated: '2026-12-17',
+    related: [
+      ['birthday', 'The same star, read back on every birthday afterwards.'],
+      ['mothers-day', 'The other gift a new arrival tends to prompt.'],
+    ],
     title: 'Name a Star for a New Baby',
     metaTitle: 'Name a Star for a New Baby · Astralis',
     lede: 'A newborn gift that is not clothing they will outgrow in eleven weeks, and that is actually for them rather than for the parents.',
@@ -327,6 +375,12 @@ export const OCCASIONS = {
     cta: 'Name a star in their memory',
     navLabel: 'Memorial Tribute',
     cardLine: 'A light that never goes out',
+    updated: '2026-12-17',
+    related: [
+      ['birthday', 'Many families would rather dedicate the star on a birthday than on the anniversary of a death.'],
+      ['mothers-day', "The first Mother's Day without her is its own occasion, and a hard one."],
+      ['fathers-day', 'The same again, for a father.'],
+    ],
     title: 'Name a Star in Memory of Someone',
     metaTitle: 'Name a Star in Memory of Someone · Astralis',
     lede: 'A quiet, permanent way to mark a person — and an honest account of what it is and is not, which matters more here than anywhere else on this site.',
@@ -363,3 +417,9 @@ export const OCCASIONS = {
 };
 
 export const getOccasion = (slug) => OCCASIONS[slug] || null;
+
+/**
+ * When the /occasions hub's own copy last changed — its intro paragraphs, not
+ * the pages it links to. Same contract as each occasion's `updated`.
+ */
+export const OCCASIONS_HUB_UPDATED = '2026-12-17';

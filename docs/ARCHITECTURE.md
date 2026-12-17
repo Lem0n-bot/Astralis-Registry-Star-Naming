@@ -353,7 +353,7 @@ All variables are documented in [`.env.example`](../.env.example). Summary:
 | `STRIPE_WEBHOOK_SECRET` | Yes (reliable fulfilment) | Verifies webhook signatures (`whsec_…`). |
 | `RESEND_API_KEY` | Yes (email) | Transactional email (verification, confirmation, contact, owner). |
 | `RESEND_FROM` | Recommended | Verified sender; defaults to `noreply@astralisregistry.com`. |
-| `ORDER_NOTIFY_EMAIL` | Recommended | Where internal "new order" notifications go. |
+| `ORDER_NOTIFY_EMAIL` | Recommended | Where internal "new order" notifications and submitted reviews go. |
 | `NEXT_PUBLIC_SITE_URL` | Recommended | Absolute origin for success/cancel + email links. |
 | `ORDER_TOKEN_SECRET` | **Yes in prod** | HMAC secret for the no‑login link tokens. |
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` | **Required in prod** | Durable storage (Vercel KV / Upstash). Holds the email-verification codes + markers, so without it new orders are refused (§5.2). |

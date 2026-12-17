@@ -93,10 +93,39 @@ export async function middleware(req) {
     return NextResponse.redirect(url, 301);
   }
 
-  // 3. Admin gate. Runs before the page is rendered, so an unauthenticated
+  const { pathname } = req.nextUrl;
+
+  /**
+   * 3. /index.html -> / (permanent).
+   *
+   * `/` is served by rewriting it to the static public/index.html, but that file
+   * also answers at its own path, so the home page had two addresses returning
+   * byte-identical HTML and Search Console reported them as "Duplicate without
+   * user-selected canonical". The file path is the one that stops being a page.
+   *
+   * WHY THIS IS HERE AND NOT IN next.config.mjs's redirects(): the documented
+   * request order is next.config headers -> next.config redirects -> middleware
+   * -> beforeFiles rewrites -> public files. Middleware therefore sees the URL
+   * the visitor actually asked for, before the `/` -> `/index.html` rewrite has
+   * happened, so this can only match a real inbound request to /index.html and
+   * can never see the rewrite's own destination. A redirect declared in
+   * next.config would sit in the phase that feeds that rewrite, where the same
+   * two rules point at each other and an ordering mistake costs us `/`.
+   *
+   * It is also still ahead of the public-file lookup, so the static file does
+   * not get served first.
+   *
+   * public/index.html must keep working when opened straight off disk with no
+   * tooling (see CLAUDE.md), so renaming the file was not an option.
+   */
+  if (pathname === '/index.html') {
+    url.pathname = '/';
+    return NextResponse.redirect(url, 301);
+  }
+
+  // 4. Admin gate. Runs before the page is rendered, so an unauthenticated
   //    request never receives any part of the admin UI — only a 401 and a bare
   //    password form. The login endpoint itself must stay reachable.
-  const { pathname } = req.nextUrl;
   if (isGated(pathname) && pathname !== '/api/admin/certificate/login') {
     if (!isAdminSecretConfigured(process.env.ADMIN_SECRET)) return unauthorised();
     if (!(await verifySession(req.cookies.get(ADMIN_COOKIE)?.value))) return unauthorised();
@@ -105,7 +134,32 @@ export async function middleware(req) {
   const res = NextResponse.next();
 
   /**
-   * 4. Secure cookie pattern.
+   * 5. Keep every non-canonical hostname out of the index.
+   *
+   * A Vercel project answers on its *.vercel.app deployment hostnames as well as
+   * on the custom domain, and each one serves the identical site. Search Console
+   * indexed astralis-registry-star-naming.vercel.app and then reported the real
+   * pages as "Duplicate without user-selected canonical". The canonical tags in
+   * public/index.html and the page metadata point at the apex, but a canonical
+   * is a hint a crawler may disregard; X-Robots-Tag is a directive.
+   *
+   * Deliberately a deny-list of one: anything that is not CANONICAL_HOST gets
+   * the header, so a new preview URL, a branch alias or a future domain alias is
+   * covered the day it exists rather than the day someone remembers it. www is
+   * already redirected above, and localhost is not crawlable — both get the
+   * header anyway rather than being carved out, because an exception here is an
+   * exception that can be got wrong.
+   *
+   * next.config.mjs repeats this for *.vercel.app, because these header rules
+   * apply to the statically served public/index.html whether or not middleware
+   * ran for that request.
+   */
+  if (host.split(':')[0] !== CANONICAL_HOST) {
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+
+  /**
+   * 6. Secure cookie pattern.
    * The Astralis site is currently static and sets no cookies, but when
    * sessions/carts are added, set every cookie like this:
    *

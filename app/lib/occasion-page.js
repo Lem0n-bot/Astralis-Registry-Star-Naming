@@ -61,6 +61,17 @@ const EXTRA_CSS = `
   color:var(--star);text-decoration:none;transition:border-color .3s}
 .occ-sibs a:hover{border-color:var(--gold)}
 .occ-sibs .ic{font-size:1.15rem;flex:none}
+/* The contextual cross-links are also a <ul> of <a>s inside .occ-sibs, so they
+   are deliberately both more specific than the card-grid rules above AND placed
+   after them: .occ-sibs ul would otherwise make this list a grid, and
+   .occ-sibs a would draw each sentence as a bordered card. */
+.occ-sibs .occ-rel{display:block;list-style:none;margin:0 0 1.5rem;padding:0}
+.occ-sibs .occ-rel li{display:list-item;font-size:.9rem;color:var(--mute);line-height:1.7;
+  margin:0 0 .75rem;padding:.1rem 0 .1rem 1.1rem;border:0;border-left:2px solid var(--glass-brd);
+  border-radius:0;background:none}
+.occ-sibs .occ-rel a{display:inline;padding:0;border:0;border-radius:0;background:none;
+  font-size:inherit;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.occ-sibs .occ-rel a:hover{color:var(--gold-bright)}
 .occ-grid-hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
   gap:1rem;margin:2rem 0 0;list-style:none;padding:0}
 .occ-grid-hub li{margin:0}
@@ -161,6 +172,23 @@ export default function OccasionPage({ slug }) {
 
         <div className="occ-sibs">
           <h2>Other occasions</h2>
+          {/*
+            The contextual cross-links come before the grid on purpose. Google
+            attributes the anchor text of the FIRST link to a given URL on a
+            page, so these — which say what the destination page is about — are
+            what the sibling URLs get credited with, rather than the one-word
+            label in the grid below. They are also the only links here a reader
+            has a reason to follow, since each one says why.
+          */}
+          {o.related?.length > 0 && (
+            <ul className="occ-rel">
+              {o.related.map(([s, why]) => (
+                <li key={s}>
+                  <a href={`/occasions/${s}`}>{OCCASIONS[s].title}</a> — {why}
+                </li>
+              ))}
+            </ul>
+          )}
           <ul>
             {siblings.map((s) => (
               <li key={s}>

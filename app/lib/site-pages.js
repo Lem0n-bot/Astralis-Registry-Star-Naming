@@ -15,6 +15,12 @@
  *
  * `body` is trusted, first-party HTML authored here. It is rendered with
  * dangerouslySetInnerHTML and must never interpolate user input.
+ *
+ * `updated` is not copy: it is the date the page's content last materially
+ * changed (YYYY-MM-DD), published as <lastmod> by app/sitemap.js. Edit it when
+ * you edit the copy, and leave it alone when you do not — every URL used to
+ * report the build timestamp, which told a crawler nothing except that we
+ * deploy often.
  */
 
 /** Nav/footer and sitemap order. */
@@ -25,6 +31,7 @@ export const SITE_PAGES = {
     title: `Frequently Asked Questions`,
     lede: `Everything you might like to know before, during and after naming a star with Astralis.`,
     description: `Answers about symbolic star naming with Astralis: what you receive, delivery times, certificate details, personalisation and support.`,
+    updated: '2026-12-14',
     body: `<h2>What is Astralis?</h2><p>Astralis is a premium celestial gifting company. We help people dedicate a star to someone special through a beautifully personalised certificate, precise celestial coordinates and a luxury keepsake experience designed to be treasured for a lifetime.</p>
 <h2>How does symbolic star naming work?</h2><p>You explore our interactive galaxy, choose an unnamed star, and give it a name of your choosing. We record the name, the star's catalogue reference and its coordinates permanently in the Astralis Registry, then craft your personalised certificate and star map.</p>
 <h2>Is the star name officially recognised by scientific organisations?</h2><p>No, and we believe in being completely upfront about this. Astralis star naming is symbolic. Names are recorded in our own private registry and are not recognised by the International Astronomical Union or the scientific community. What you're giving is a meaningful gesture and a beautiful keepsake, not a scientific designation.</p>
@@ -43,6 +50,7 @@ export const SITE_PAGES = {
     title: `About Astralis`,
     lede: `A luxury celestial gifting house, born from the simple act of looking up.`,
     description: `Astralis is a premium celestial gifting house. Learn what we stand for, how each dedication is crafted, and why we are upfront that naming is symbolic.`,
+    updated: '2026-12-14',
     body: `<p>Astralis began with a belief: the most meaningful gifts aren't things, they're moments made permanent. We are a premium celestial gifting company that allows you to symbolically dedicate a star to someone special, captured in a beautifully personalised certificate and keepsake experience.</p>
 <p>Every Astralis dedication starts in our interactive registry, where you personally discover a star among thousands, learn its constellation and character, and give it a name that matters. From there, our team crafts your certificate with the care of a fine atelier: archival materials, gold detailing, precise celestial coordinates and your own words at the centre of it all.</p>
 <div class="mission">"Our mission is to help people celebrate meaningful relationships and unforgettable moments through timeless celestial gifts inspired by the wonder of the night sky."</div>
@@ -62,6 +70,7 @@ export const SITE_PAGES = {
     title: `Contact Us`,
     lede: `Questions about an order, a star, or a surprise in progress? We would love to help.`,
     description: `Get in touch with Astralis support about an order, a star or a gift in progress. We typically reply within 1 to 2 business days.`,
+    updated: '2026-12-14',
     body: `<div class="contact-cards">
 <a href="mailto:help.astralis@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><span class="k">Email</span><br><span class="v">help.astralis@gmail.com</span></span></a>
 </div>`,
@@ -70,6 +79,7 @@ export const SITE_PAGES = {
     title: `Terms & Conditions`,
     lede: `Please read these terms carefully before purchasing. They keep things fair, clear and beautiful for everyone.`,
     description: `Astralis Terms & Conditions: the symbolic nature of star naming, personalisation accuracy, delivery, pricing, refunds and acceptable naming.`,
+    updated: '2026-12-14',
     body: `<h2>1. About our service</h2><p>Astralis provides symbolic star naming services and commemorative products, including personalised certificates, star maps and keepsake packaging. By placing an order, you agree to these Terms & Conditions.</p>
 <h2>2. Symbolic nature of star naming</h2><p>Star names dedicated through Astralis are symbolic. A dedication does not grant ownership of, or any legal rights over, any celestial body, and is not recognised by the International Astronomical Union or any scientific organisation. All registrations are maintained exclusively within the Astralis Registry, our private commemorative database.</p>
 <h2>3. Personalisation accuracy</h2><p>Customers are responsible for providing accurate personalisation information, including star names, recipient names, messages and delivery details. Please review all details carefully before completing checkout. Once production of a personalised item begins, personalisation details cannot be changed.</p>
@@ -85,6 +95,7 @@ export const SITE_PAGES = {
     title: `Privacy Policy`,
     lede: `Your trust matters as much as your star. Here is exactly how we handle your information.`,
     description: `How Astralis collects, uses and protects your information when you place an order or contact us, including payment processing and your rights.`,
+    updated: '2026-12-14',
     body: `<h2>1. Information we collect</h2><p>When you place an order or contact us, we collect information you provide, such as your name, email address, phone number, delivery address, personalisation details (including star names, recipient names and messages) and order history.</p>
 <h2>2. Order processing</h2><p>We use your information to process orders, produce your personalised products, maintain your entry in the Astralis Registry, arrange delivery and provide order updates.</p>
 <h2>3. Payment processing</h2><p>Payments are handled by secure third-party payment providers. Astralis does not store your full card details on our systems.</p>
@@ -100,6 +111,7 @@ export const SITE_PAGES = {
     title: `Refund Policy`,
     lede: `Every Astralis piece is made personally for you. Here is how we make things right if something goes wrong.`,
     description: `The Astralis refund policy: when personalised orders can be refunded, damaged or faulty items, and your rights under Australian Consumer Law.`,
+    updated: '2026-12-14',
     body: `<p>Because Astralis products are personalised to your exact specifications, they are crafted individually for each order. This policy explains when refunds or replacements apply, alongside your rights under the Australian Consumer Law.</p>
 <h2>When we will refund or replace</h2>
 <ul>

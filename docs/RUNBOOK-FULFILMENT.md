@@ -206,7 +206,7 @@ there is no cron, no queue and no second invocation that can die. To check one,
 search the logs for `review_email.scheduled` and look up its `providerId` in the
 Resend dashboard, where a scheduled send can also be cancelled.
 
-Submitted reviews are emailed to `OWNER_EMAIL` (`review.received` in the logs)
+Submitted reviews are emailed to `ORDER_NOTIFY_EMAIL` (`review.received` in the logs)
 and stored at `astralis:review:<orderId>`. Set `REVIEW_EMAILS=off` to stop
 asking without a code change.
 
